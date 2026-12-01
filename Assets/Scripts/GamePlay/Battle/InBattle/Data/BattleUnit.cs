@@ -44,6 +44,10 @@ public class BattleUnit
     }
 
     public Game.Characters.CharacterTalent talent;
+    internal readonly List<Battle.Logic.BattleTalentConfig> TalentAssets = new();
+    internal bool UsesTalentAssets;
+    public void SetTalentAssets(IEnumerable<Battle.Logic.BattleTalentConfig> definitions)
+    { TalentAssets.Clear(); if (definitions != null) TalentAssets.AddRange(definitions); UsesTalentAssets = true; }
     public float talentValue;
     public float talentSecondary;
     public int talentEnergy;

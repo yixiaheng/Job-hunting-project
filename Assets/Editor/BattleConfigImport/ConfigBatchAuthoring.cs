@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -30,7 +30,7 @@ namespace Battle.Editor.ConfigImport
             result.Metadata["parentWorkbookId"] = source.Metadata.TryGetValue("workbookId", out var parent) ? parent : "SO";
             result.Metadata["workbookId"] = Guid.NewGuid().ToString("N");
             result.Metadata["authoringRecipe"] = request.Recipe.ToString();
-            foreach (var schema in BattleTableSchema.All) foreach (var row in source.Rows(schema.Name)) result.Add(Copy(row));
+            foreach (var schema in ConfigImportService.Adapter.Schemas) foreach (var row in source.Rows(schema.Name)) result.Add(Copy(row));
             BattleTableSchema.CompleteLegacyUnitColumns(result, index);
             var unitIds = new HashSet<string>(index.Units.Keys.Concat(source.Rows("Units").Select(r => r.Id)), StringComparer.Ordinal);
             var skillIds = new HashSet<int>(index.Skills.Keys.Concat(source.Rows("Skills").Select(r => r.Get<int>("skillId"))));
@@ -133,6 +133,20 @@ namespace Battle.Editor.ConfigImport
                 }
                 result.Add(unit);
             }
+            if (source.Metadata.GetValueOrDefault("formatVersion") == "3")
+            {
+                result.Metadata["formatVersion"] = "3";
+                foreach (var skill in result.Rows("Skills"))
+                    if (!skill.Values.ContainsKey("description")) skill.Values["description"] = "规则待在Unity配置";
+                result.MutableRows("SkillEffects").Clear();
+                // Duplicated skills are empty registrations, so old effect-growth keys must not leak.
+                foreach (var growth in result.Rows("CharacterGrowth").Where(g => !source.Rows("CharacterGrowth").Any(x => x.Id == g.Id)))
+                    result.MutableRows("SkillEffectGrowth").RemoveAll(e => e.Id == growth.Id);
+                if (request.Recipe == ConfigRecipe.CopyUnit)
+                    foreach (var newUnit in result.Rows("Units").Where(u => !source.Rows("Units").Any(x => x.Id == u.Id)))
+                        foreach (var link in Children("UnitTalents", "Units", request.SourceId))
+                        { var copy = Copy(link); copy.Values["unitId"] = newUnit.Id; result.Add(copy); }
+            }
             return result;
         }
 
@@ -233,7 +247,7 @@ namespace Battle.Editor.ConfigImport
                         try
                         {
                             ConfigImportService.ExportScope = scope; generated.Metadata["assetBaseline"] = assetHash;
-                            ConfigWorkbook.Write(temp, generated, BattleTableSchema.All); ConfigWorkbookReferences.Enrich(temp, generated, current);
+                            ConfigWorkbook.Write(temp, generated, ConfigImportService.Adapter.Schemas); ConfigWorkbookReferences.Enrich(temp, generated, current);
                             var parsed = ConfigImportService.Adapter.Parse(temp, messages); ConfigImportService.Adapter.Validate(parsed, current, messages);
                             if (messages.Any(m => m.Kind == ImportMessageKind.Error)) throw new InvalidOperationException(string.Join("\n", messages));
                             ConfigWorkbookFiles.Publish(temp, outputPath, expected);

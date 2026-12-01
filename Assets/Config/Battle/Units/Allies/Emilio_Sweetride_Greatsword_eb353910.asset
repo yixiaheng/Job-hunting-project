@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3acc58f74992fb7498d78c3ba916b5c7, type: 3}
+  m_Name: Emilio_Sweetride_Greatsword_eb353910
+  m_EditorClassIdentifier: Assembly-CSharp::UnitConfig
+  id: Emilio Sweetride_Greatsword
+  displayName: "\u827E\u7C73\u8389\u6B27\xB7\u53F2\u7EF4\u7279\u83B1\u5FB7"
+  icon: {fileID: 1540943638408389188, guid: 717ed67d85394bc4c911df7691671c03, type: 3}
+  growth: {fileID: 11400000, guid: 4f35c9c42273dc047bb6a3c6b9069cf8, type: 2}
+  element: 4
+  path: 6
+  baseStats: {fileID: 2758674944089242282}
+  prefab: {fileID: 8498002221597457271, guid: e0f8c7e4f994a2a4889dad51471762e1, type: 3}
+  skills:
+  - {fileID: 11400000, guid: 31861f2890deafe469d42168b4f4e070, type: 2}
+  - {fileID: 11400000, guid: 1989823e83ef62440a05a1c73f9a4e2b, type: 2}
+  - {fileID: 11400000, guid: 1862465edd72e1d4dafd27c4c386b236, type: 2}
+  talentAction: {fileID: 0}
+  talents: []
+  usesTalentAssets: 1
+--- !u!114 &2758674944089242282
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 79a96e929419ec4409727489cf8030ab, type: 3}
+  m_Name: BaseStats
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Characters.UnitBaseStatsConfig
+  health: 180
+  attack: 76
+  defence: 28
+  speed: 96
+  startEnergy: 0
+  maxEnergy: 100
+  offensiveStats:
+    critRate: 0.05
+    critDamage: 0.5
+    breakEffect: 0
+    breakEfficiencyBonus: 0
+    elementalDamage:
+      physical: 0
+      fire: 0
+      ice: 0
+      lightning: 0
+      wind: 0
+      quantum: 0
+      imaginary: 0

@@ -1,0 +1,11 @@
+{
+  "IsValid": false,
+  "updates": 0,
+  "messages": [
+    "[Warning] Meta assetBaseline [] SO与导出时的基线不同；请逐项审阅差异，Excel管理字段将覆盖当前值。",
+    "[Error] CharacterGrowth growthId [growth.Seraino] CharacterGrowthStages必须完整提供七阶段。",
+    "[Error] CharacterGrowth growthId [growth.Seraino] 当前升阶规则要求CharacterRanks完整提供1—5阶。",
+    "[Error] CharacterGrowth shardItem [growth.Seraino] 找不到道具ID：shard_Seraino；请在物品系统配置合法道具。",
+    "[Warning] Units growthId [Seraino] 我方单位未绑定养成，正式玩家养成入口不可用；请补齐growthId。"
+  ]
+}

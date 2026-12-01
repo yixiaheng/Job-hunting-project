@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3acc58f74992fb7498d78c3ba916b5c7, type: 3}
+  m_Name: Bird_Girl_Flight_Wings_35895f4d
+  m_EditorClassIdentifier: Assembly-CSharp::UnitConfig
+  id: Bird Girl_Flight Wings
+  displayName: "\u9E1F\u5A18"
+  icon: {fileID: -6078943782232744734, guid: a152e2db1f51f7f4cb49c58b43432716, type: 3}
+  growth: {fileID: 11400000, guid: a768e8857b9e3ad4987f29b7cda45610, type: 2}
+  element: 0
+  path: 5
+  baseStats: {fileID: 6881065267899467585}
+  prefab: {fileID: 8397517805280814674, guid: 9b398b4f3ad050546afcfe18a8bb14e8, type: 3}
+  skills:
+  - {fileID: 11400000, guid: 74c54e0ba0a5baf4880f37ae2bf490c4, type: 2}
+  - {fileID: 11400000, guid: f357e9cdd69fd9f4bb974d83ed9463f8, type: 2}
+  - {fileID: 11400000, guid: 27a6cd24861d03543be1adf337ac6d4e, type: 2}
+  talentAction: {fileID: 0}
+  talents: []
+  usesTalentAssets: 1
+--- !u!114 &6881065267899467585
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 79a96e929419ec4409727489cf8030ab, type: 3}
+  m_Name: BaseStats
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Characters.UnitBaseStatsConfig
+  health: 175
+  attack: 48
+  defence: 30
+  speed: 116
+  startEnergy: 0
+  maxEnergy: 100
+  offensiveStats:
+    critRate: 0.05
+    critDamage: 0.5
+    breakEffect: 0
+    breakEfficiencyBonus: 0
+    elementalDamage:
+      physical: 0
+      fire: 0
+      ice: 0
+      lightning: 0
+      wind: 0
+      quantum: 0
+      imaginary: 0

@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using Battle.Logic;
 using Game.Inventory;
 using UnityEngine;
@@ -22,7 +22,7 @@ namespace Game.Characters
             this.source = source;
             stats = CharacterStatCalculator.Calculate(source, progress, inventory, out openingShield);
             CharacterGrowthConfig g = source.growth;
-            talent = g != null && progress.level >= g.talentUnlockLevel ? g.talent : CharacterTalent.None;
+            talent = !source.UsesTalentAssets && g != null && progress.level >= g.talentUnlockLevel ? g.talent : CharacterTalent.None;
             talentValue = g != null ? g.talentValue : 0;
             talentSecondary = g != null ? g.talentSecondary : 0;
             talentEnergy = g != null ? g.talentEnergy : 0;
@@ -39,6 +39,10 @@ namespace Game.Characters
         {
             BattleUnit unit = BattleDataMaping.ToUnit(source, Faction.OurSide, pos, tie);
             unit.Level = stats.Level;
+            unit.TalentAssets.Clear();
+            foreach (var binding in source.Talents)
+                if (binding != null && binding.Talent != null && binding.UnlockLevel <= stats.Level)
+                    unit.TalentAssets.Add(binding.Talent);
             unit.maxHealth = unit.currentHealth = stats.health;
             unit.attack = stats.attack;
             unit.defence = stats.defence;
@@ -62,7 +66,9 @@ namespace Game.Characters
         private sealed class SkillSnapshot
         {
             private readonly int id, energyCost, energyGain, skillPointCost, skillPointGain;
-            private readonly string name;
+            private readonly string name, description;
+            private readonly bool draft;
+            private readonly List<string> tags;
             private readonly SkillKind kind;
             private readonly ElementType element;
             private readonly TargetRule rule;
@@ -71,7 +77,7 @@ namespace Game.Characters
             public SkillSnapshot(SkillConfig skill, CharacterProgress progress, CharacterGrowthConfig growth)
             {
                 id = skill.id;
-                name = skill.Name;
+                name = skill.Name; description = skill.DesignDescription; draft = skill.IsAuthoringDraft; tags = new List<string>(skill.Tags);
                 kind = skill.kind;
                 element = skill.element;
                 energyCost = skill.energyCost;
@@ -105,7 +111,8 @@ namespace Game.Characters
                 var skill = ScriptableObject.CreateInstance<SkillConfig>();
                 skill.hideFlags = HideFlags.DontSave;
                 skill.id = id;
-                skill.Name = name;
+                skill.Name = name; skill.SetAuthoringInfo(description, draft);
+                skill.SetTags(tags);
                 skill.kind = kind;
                 skill.element = element;
                 skill.energyCost = energyCost;
@@ -125,6 +132,8 @@ namespace Game.Characters
                 origin = e.origin,
                 key = e.key,
                 growsWithSkill = e.growsWithSkill,
+                attackGroup = e.attackGroup,
+                deferSelfAdvance = e.deferSelfAdvance,
                 effectType = e.effectType,
                 value = e.value,
                 scaleStat = e.scaleStat,

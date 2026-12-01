@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -28,7 +28,7 @@ namespace Battle.Editor.ConfigImport
             try
             {
                 File.WriteAllBytes(temp, bytes);
-                var data = ConfigWorkbook.Read(temp, BattleTableSchema.All, messages);
+                var data = ConfigImportService.Adapter.Parse(temp, messages);
                 if (messages.Any(m => m.Kind == ImportMessageKind.Error)) return messages.AsReadOnly();
                 Enrich(temp, data, index);
                 ConfigWorkbookFiles.Publish(temp, path, ConfigImportService.Hash(bytes));
@@ -41,7 +41,7 @@ namespace Battle.Editor.ConfigImport
         {
             var names = book.Workbook.GetFirstChild<DefinedNames>();
             if (names == null) { names = new DefinedNames(); book.Workbook.AddChild(names, true); }
-            foreach (string table in new[] { "Units", "Skills", "Buffs", "CharacterGrowth" })
+            foreach (string table in new[] { "Units", "Skills", "Buffs", "CharacterGrowth", "Materials", "Talents" })
             {
                 string helper = "Ref" + table, rangeName = "Battle" + table + "Ids";
                 var values = new Dictionary<string, object[]>(StringComparer.Ordinal);
@@ -52,16 +52,26 @@ namespace Battle.Editor.ConfigImport
                     if (table == "Skills") foreach (var p in index.Skills) values[p.Key.ToString()] = new object[] { p.Key, p.Value.Name, "SO", AssetDatabase.GetAssetPath(p.Value) };
                     if (table == "Buffs") foreach (var p in index.Buffs) values[p.Key.ToString()] = new object[] { p.Key, p.Value.Name, "SO", AssetDatabase.GetAssetPath(p.Value) };
                 }
-                string idField = table == "Units" ? "unitId" : table == "Skills" ? "skillId" : table == "Buffs" ? "buffId" : "growthId";
+                    if (index != null && table == "Materials") foreach (var p in index.Materials.Where(p => !p.Value.IsEquipment && p.Value.category == Game.Inventory.ItemCategory.Material)) values[p.Key] = new object[] { p.Key, p.Value.displayName, "SO", AssetDatabase.GetAssetPath(p.Value) };
+                if (index != null && table == "Talents") foreach (var p in index.Talents) values[p.Key] = new object[] { p.Key, p.Value.DisplayName, "SO", AssetDatabase.GetAssetPath(p.Value) };
+                string idField = table == "Units" ? "unitId" : table == "Skills" ? "skillId" : table == "Buffs" ? "buffId" : table == "Materials" ? "itemId" : table == "Talents" ? "talentId" : "growthId";
                 foreach (var row in data.Rows(table))
                 {
                     values.TryGetValue(row.Id, out var old);
-                    string label = table != "CharacterGrowth" ? row.Get<string>("name") : old != null ? (string)old[1] : row.Id;
+                    string label = table switch
+                    { "CharacterGrowth" => old != null ? (string)old[1] : row.Id, "Units" => row.Get<string>("name"), "Skills" => row.Get<string>("name"), "Buffs" => row.Get<string>("name"), "Materials" => row.Get<string>("name"), "Talents" => row.Get<string>("name"), _ => row.Id };
                     if (table == "CharacterGrowth")
                     {
                         var owners = data.Rows("Units").Where(r => r.Values.TryGetValue("growthId", out var id) && (string)id == row.Id)
                             .Select(r => r.Get<string>("name")).ToArray();
                         if (owners.Length > 0) label = string.Join(" / ", owners);
+                    }
+                    if (table == "Talents")
+                    {
+                        var owners = data.Rows("UnitTalents").Where(r => r.Get<string>("talentId") == row.Id)
+                            .Select(r => data.Rows("Units").FirstOrDefault(u => u.Id == r.Id)?.Get<string>("name"))
+                            .Where(n => !string.IsNullOrEmpty(n)).ToArray();
+                        if (owners.Length > 0) label += " · " + string.Join(" / ", owners);
                     }
                     values[row.Id] = new object[] { row.Values[idField], label, "Workbook", old != null ? old[3] : "待导入创建" };
                 }
@@ -74,7 +84,7 @@ namespace Battle.Editor.ConfigImport
                 foreach (var n in names.Elements<DefinedName>().Where(n => n.Name == rangeName).ToArray()) n.Remove();
                 names.Append(new DefinedName { Name = rangeName, Text = "'" + helper + "'!$A$3:$A$" + Math.Max(3, values.Count + 2) });
             }
-            foreach (var schema in BattleTableSchema.All.Where(s => s.Name == "SkillEffects" || s.Name == "UnitSkills" || s.Name == "Units" || s.Name == "CharacterGrowthStages" || s.Name == "CharacterRanks" || s.Name == "SkillEffectGrowth"))
+            foreach (var schema in ConfigImportService.Adapter.Schemas.Where(s => s.Name == "SkillEffects" || s.Name == "UnitSkills" || s.Name == "Units" || s.Name == "CharacterGrowthStages" || s.Name == "CharacterRanks" || s.Name == "SkillEffectGrowth" || s.Name == "UnitTalents" || s.Name == "CharacterGrowth"))
             {
                 var sheet = book.Workbook.Sheets.Elements<Sheet>().FirstOrDefault(s => s.Name == schema.Name);
                 if (sheet == null) continue;
@@ -86,7 +96,7 @@ namespace Battle.Editor.ConfigImport
                 foreach (var cell in header?.Elements<Cell>() ?? Enumerable.Empty<Cell>())
                 {
                     string field = CellText(book, cell);
-                    string table = field == "unitId" ? "Units" : field == "skillId" ? "Skills" : field == "buffId" ? "Buffs" : field == "growthId" ? "CharacterGrowth" : null;
+                    string table = field == "unitId" ? "Units" : field == "skillId" ? "Skills" : field == "buffId" ? "Buffs" : field == "growthId" ? "CharacterGrowth" : field == "talentId" ? "Talents" : new[] { "characterExperience", "characterAscension", "skillMaterial", "shardItem" }.Contains(field) ? "Materials" : null;
                     if (table == null) continue;
                     string col = ConfigWorkbook.Letters(cell.CellReference);
                     validations.Append(new DataValidation(new Formula1("Battle" + table + "Ids"))
@@ -96,6 +106,13 @@ namespace Battle.Editor.ConfigImport
                 }
                 validations.Count = (uint)validations.ChildElements.Count; ws.Save();
             }
+            var effectsSheet = book.Workbook.Sheets.Elements<Sheet>().FirstOrDefault(s => s.Name == "RefSkillEffects");
+            if (effectsSheet != null) { book.DeletePart(effectsSheet.Id); effectsSheet.Remove(); }
+            var effectRows = index == null ? Enumerable.Empty<object[]>() : index.Skills.Values.OrderBy(s => s.id)
+                .SelectMany(s => (s.effectConfigs ?? new()).Where(e => e != null && !string.IsNullOrWhiteSpace(e.key))
+                    .Select(e => new object[] { e.key, s.id, s.Name + " · " + e.effectType, AssetDatabase.GetAssetPath(s) }));
+            ConfigWorkbook.AddSheet(book, "RefSkillEffects", new[] { "effectKey", "skillId", "name", "assetPath" },
+                new[] { "Unity中已配置的稳定效果key", "所属技能ID", "名称和效果仅供查询", "只读参考；成长表引用effectKey" }, effectRows, null, false);
             var metaSheet = book.Workbook.Sheets.Elements<Sheet>().FirstOrDefault(s => s.Name == "Meta");
             if (metaSheet != null)
             {

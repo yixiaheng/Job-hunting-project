@@ -71,5 +71,7 @@ public enum PathType
     Hunt,
     Erudition,
     Nihility,
-    Harmony
+    Harmony,
+    // Append only: existing ScriptableObjects retain their serialized path values.
+    Destruction
 }

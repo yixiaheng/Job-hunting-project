@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fc8fb2b8821ef5f43ba17b3c3ecb2497, type: 3}
+  m_Name: 3006_59012b44
+  m_EditorClassIdentifier: Assembly-CSharp::SkillConfig
+  id: 3006
+  Name: "\u6708\u96EA\u547D\xB7\u7EC8\u7ED3\u6280"
+  designDescription: "\u5F85\u914D\u7F6E\uFF1A\u6708\u96EA\u547D\u7684\u7EC8\u7ED3\u6280\u3002\u5177\u4F53\u76EE\u6807\u3001\u6D88\u8017\u3001\u6548\u679C\u548C\u6280\u80FD\u6F14\u51FA\u5728Unity\u4E2D\u914D\u7F6E\u3002"
+  authoringDraft: 1
+  tags: []
+  kind: 2
+  element: 1
+  skillPointCost: 0
+  skillPointGain: 0
+  energyCost: 0
+  energyGain: 0
+  targetRule: 0
+  targetSide: 0
+  effectConfigs: []

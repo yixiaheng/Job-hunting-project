@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Battle.Logic
@@ -11,6 +11,7 @@ namespace Battle.Logic
         private readonly BuffService buffService;
         private readonly ActionQueue actionQueue;
         private readonly BattleSkillPoints skillPoints;
+        internal System.Action<TalentTrigger, BattleUnit, BattleUnit, int, BuffConfig> Fact;
 
         public EffectService(
             AttackService attackService = null,
@@ -53,6 +54,8 @@ namespace Battle.Logic
                                 attack.CurrentHealth, effect.key, shieldBefore: target.shield + attack.ShieldDamage, shieldAfter: target.shield));
                             if (target.faction != caster.faction && resolution != null)
                             { resolution.Damaged.Add(target); resolution.Killed |= !target.IsActive; }
+                            Fact?.Invoke(TalentTrigger.Damage, caster, target, attack.HealthDamage, null);
+                            if (attack.IsDead) Fact?.Invoke(TalentTrigger.Kill, caster, target, attack.HealthDamage, null);
                         }
                         break;
                     case EffectType.Heal:
@@ -65,6 +68,7 @@ namespace Battle.Logic
                                 resolution?.Healed.Add(target);
                                 resolution?.AddEffect(new BattleEffectRecord(BattleEffectRecordType.Heal,
                                     caster, target, healed, before, target.currentHealth, effect.key));
+                                Fact?.Invoke(TalentTrigger.Heal, caster, target, healed, null);
                             }
                         }
                         break;
@@ -78,6 +82,7 @@ namespace Battle.Logic
                         }
                         break;
                     case EffectType.ApplyBuff:
+                        bool refreshed = effect.buff != null && target.buffs.Exists(b => b.config != null && b.config.id == effect.buff.id);
                         if (buffService.Execute(target, effect) && resolution != null)
                         {
                             if (target == caster)
@@ -89,6 +94,7 @@ namespace Battle.Logic
                             resolution.AffectedAlly |= !effect.buff.isDebuff && target.faction == caster.faction;
                             resolution.AddEffect(new BattleEffectRecord(BattleEffectRecordType.BuffApplied,
                                 caster, target, key: effect.buff.Name));
+                            Fact?.Invoke(refreshed ? TalentTrigger.BuffRefreshed : TalentTrigger.BuffAdded, caster, target, effect.stack, effect.buff);
                         }
                         break;
                     case EffectType.AddShield:
@@ -110,7 +116,7 @@ namespace Battle.Logic
                         RecordRemoved(caster, target, RemoveStatuses(target, true), resolution, effect.key);
                         break;
                     case EffectType.AdvanceAction:
-                        if (target == caster && resolution != null)
+                        if (target == caster && resolution != null && effect.deferSelfAdvance)
                             resolution.SelfActionMultiplier *= Mathf.Max(0f, 1f - effect.value);
                         else
                         {
@@ -134,7 +140,7 @@ namespace Battle.Logic
             }
         }
 
-        private static int RemoveStatuses(BattleUnit target, bool debuffsOnly)
+        private int RemoveStatuses(BattleUnit target, bool debuffsOnly)
         {
             int removed = 0;
             for (int i = target.buffs.Count - 1; i >= 0; i--)
@@ -144,6 +150,7 @@ namespace Battle.Logic
                 if (!debuffsOnly || instance.config.isDebuff)
                 {
                     target.buffs.RemoveAt(i);
+                    Fact?.Invoke(TalentTrigger.BuffRemoved, target, target, instance.stacks, instance.config);
                     removed++;
                     if (instance.ownsConfig) Object.Destroy(instance.config);
                 }

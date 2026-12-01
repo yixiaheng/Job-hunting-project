@@ -58,7 +58,7 @@ namespace Battle.Editor.ConfigImport
             return row;
         }
         public string Id => Values.TryGetValue("unitId", out var u) ? u.ToString() :
-            Values.TryGetValue("growthId", out var g) ? g.ToString() : Values.TryGetValue("skillId", out var s) ? s.ToString() : Values.TryGetValue("buffId", out var b) ? b.ToString() : "";
+            Values.TryGetValue("growthId", out var g) ? g.ToString() : Values.TryGetValue("skillId", out var s) ? s.ToString() : Values.TryGetValue("buffId", out var b) ? b.ToString() : Values.TryGetValue("talentId", out var t) ? t.ToString() : Values.TryGetValue("itemId", out var m) ? m.ToString() : "";
         public ImportMessage Message(ImportMessageKind kind, string field, string detail) =>
             new(kind, Sheet, Number, Locations.TryGetValue(field, out string c) ? c : field, Id, detail);
     }

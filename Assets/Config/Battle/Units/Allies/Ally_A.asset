@@ -17,7 +17,7 @@ MonoBehaviour:
   icon: {fileID: -5680690562175239864, guid: 50265de48366e8d4fa863ba03af64303, type: 3}
   growth: {fileID: 11400000, guid: 3498dc7771a25eb4b97882d89240dc7c, type: 2}
   element: 0
-  path: 0
+  path: 5
   baseStats: {fileID: 4414185893658834440}
   prefab: {fileID: 100000000000000001, guid: 8d3bacb7640e4f24ad00097c2d9799f9, type: 3}
   skills:
@@ -25,6 +25,10 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 220b7ddcad344625b7c5a124fd20c1c6, type: 2}
   - {fileID: 11400000, guid: 4c1899cff59042219efb6daf466ba699, type: 2}
   talentAction: {fileID: 0}
+  talents:
+  - talent: {fileID: 11400000, guid: f673ce35d4993324a99fca6dba007218, type: 2}
+    unlockLevel: 60
+  usesTalentAssets: 1
 --- !u!114 &4414185893658834440
 MonoBehaviour:
   m_ObjectHideFlags: 0

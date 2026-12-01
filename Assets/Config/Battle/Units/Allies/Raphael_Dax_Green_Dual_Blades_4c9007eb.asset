@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3acc58f74992fb7498d78c3ba916b5c7, type: 3}
+  m_Name: Raphael_Dax_Green_Dual_Blades_4c9007eb
+  m_EditorClassIdentifier: Assembly-CSharp::UnitConfig
+  id: Raphael Dax_Green Dual Blades
+  displayName: "\u62C9\u6590\u5C14\xB7\u6234\u514B\u65AF"
+  icon: {fileID: -7717841328855099189, guid: 8706bf22475eceb43bdd1f9094576f34, type: 3}
+  growth: {fileID: 11400000, guid: 9812a877b9f30b2439db654c4622c432, type: 2}
+  element: 3
+  path: 2
+  baseStats: {fileID: 4987293862412974865}
+  prefab: {fileID: 2834901756334326613, guid: 943e7637485856a4182050000fecccee, type: 3}
+  skills:
+  - {fileID: 11400000, guid: d764e375f954a964f8a53aaf7f73c339, type: 2}
+  - {fileID: 11400000, guid: eecee1510b6a55948ab2330e2c5e2a75, type: 2}
+  - {fileID: 11400000, guid: d5450004f0a427547aa0ab72af6734a5, type: 2}
+  talentAction: {fileID: 0}
+  talents: []
+  usesTalentAssets: 1
+--- !u!114 &4987293862412974865
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 79a96e929419ec4409727489cf8030ab, type: 3}
+  m_Name: BaseStats
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Characters.UnitBaseStatsConfig
+  health: 135
+  attack: 78
+  defence: 20
+  speed: 115
+  startEnergy: 0
+  maxEnergy: 100
+  offensiveStats:
+    critRate: 0.05
+    critDamage: 0.5
+    breakEffect: 0
+    breakEfficiencyBonus: 0
+    elementalDamage:
+      physical: 0
+      fire: 0
+      ice: 0
+      lightning: 0
+      wind: 0
+      quantum: 0
+      imaginary: 0

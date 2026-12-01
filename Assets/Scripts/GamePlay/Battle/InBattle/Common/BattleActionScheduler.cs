@@ -61,13 +61,21 @@ namespace Battle.Logic
         public bool IsQueuedAction => Origin != BattleActionOrigin.NormalTurn;
         internal bool ReservationConsumed { get; set; }
         internal bool ReservationReleased { get; set; }
+        internal string[] ReactionPath { get; set; } = Array.Empty<string>();
+        internal Action<bool> ReactionReleased { get; set; }
+        internal bool ReactionExecuted { get; set; }
+        internal void ReleaseReaction()
+        { var callback = ReactionReleased; ReactionReleased = null; callback?.Invoke(ReactionExecuted); }
     }
 
-    //战斗行动插队
+    /// <summary>
+    /// BattleActionScheduler通过维护pending来依次处理插队请求
+    /// </summary>
     public sealed class BattleActionScheduler
     {
-        private readonly List<BattleActionRequest> pending = new();
-        private readonly Dictionary<BattleUnit, int> reservedEnergy = new();
+        //pending：挂起，待处理
+        private readonly List<BattleActionRequest> pending = new();         //待处理的请求
+        private readonly Dictionary<BattleUnit, int> reservedEnergy = new();//预留的能量
         private long nextRequestId = 1;
         private long nextSequence = 1;
 
@@ -76,9 +84,11 @@ namespace Battle.Logic
         public IReadOnlyList<BattleActionRequest> Pending => pending.AsReadOnly();
         public BattleActionRequest ActiveRequest { get; private set; }
 
+        //返回预留的总能量
         public int GetReservedEnergy(BattleUnit unit)
             => unit != null && reservedEnergy.TryGetValue(unit, out int value) ? value : 0;
 
+        //判断某个施法者的某个技能、某个来源的请求是否已经在排队或正在执行。
         public bool HasPending(BattleUnit caster, SkillConfig skill,
             BattleActionOrigin origin = BattleActionOrigin.Ultimate)
         {
@@ -94,6 +104,7 @@ namespace Battle.Logic
             return false;
         }
 
+        //向pending中加入请求
         public BattleActionRequest Enqueue(BattleAction action, BattleActionOrigin origin,
             BattleActionExecutionPolicy policy, int priority,
             BattleTargetFallback fallback, int energyReservation)
@@ -117,6 +128,7 @@ namespace Battle.Logic
             return request;
         }
 
+        //创建一个不入队的立即请求。
         public BattleActionRequest CreateImmediate(BattleAction action,
             BattleActionOrigin origin = BattleActionOrigin.NormalTurn,
             BattleActionExecutionPolicy policy = BattleActionExecutionPolicy.NormalTurn)
@@ -131,6 +143,7 @@ namespace Battle.Logic
             }, origin, policy, 0, BattleTargetFallback.AutoSelectFirst, 0);
         }
 
+        //从队列取出下一个要执行的请求。
         public bool TryTakeNext(out BattleActionRequest request)
         {
             if (ActiveRequest != null || pending.Count == 0)
@@ -145,7 +158,7 @@ namespace Battle.Logic
             Changed?.Invoke();
             return true;
         }
-
+        //表示这次请求的预留能量被真正消耗了。
         public void ConsumeReservation(BattleActionRequest request)
         {
             if (request == null || request.ReservationReleased)
@@ -155,11 +168,12 @@ namespace Battle.Logic
             request.ReservationReleased = true;
             Changed?.Invoke();
         }
-
+        //请求执行完成。
         public void Complete(BattleActionRequest request)
         {
             if (request == null)
                 return;
+            request.ReleaseReaction();
             if (!request.ReservationReleased)
             {
                 Release(request);
@@ -169,13 +183,14 @@ namespace Battle.Logic
                 ActiveRequest = null;
             Changed?.Invoke();
         }
-
+        //按 ID 取消一个还在 pending 里的请求。
         public bool Cancel(long requestId)
         {
             int index = pending.FindIndex(request => request.RequestId == requestId);
             if (index < 0)
                 return false;
             BattleActionRequest request = pending[index];
+            request.ReleaseReaction();
             pending.RemoveAt(index);
             if (!request.ReservationReleased)
             {
@@ -185,22 +200,26 @@ namespace Battle.Logic
             Changed?.Invoke();
             return true;
         }
-
+        // 取消pending中的全部请求
         public void CancelAll()
         {
             if (pending.Count == 0 && reservedEnergy.Count == 0
                 && ActiveRequest == null)
                 return;
             foreach (BattleActionRequest request in pending)
-                request.ReservationReleased = true;
+            { request.ReleaseReaction(); request.ReservationReleased = true; }
             if (ActiveRequest != null)
+            {
+                ActiveRequest.ReleaseReaction();
                 ActiveRequest.ReservationReleased = true;
+            }
             pending.Clear();
             reservedEnergy.Clear();
             ActiveRequest = null;
             Changed?.Invoke();
         }
 
+        //把请求预留的能量加到对应施法者账上。
         private void Reserve(BattleActionRequest request)
         {
             BattleUnit caster = request?.Action?.caster;
@@ -209,6 +228,7 @@ namespace Battle.Logic
             reservedEnergy[caster] = GetReservedEnergy(caster) + request.ReservedEnergy;
         }
 
+        //从施法者账上扣掉这份预留。
         private void Release(BattleActionRequest request)
         {
             BattleUnit caster = request?.Action?.caster;
@@ -220,7 +240,7 @@ namespace Battle.Logic
             else
                 reservedEnergy.Remove(caster);
         }
-
+        //给pending排序
         private void SortPending()
         {
             pending.Sort((left, right) =>

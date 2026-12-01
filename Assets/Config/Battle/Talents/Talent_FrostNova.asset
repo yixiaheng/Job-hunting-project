@@ -1,0 +1,118 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f04308c1625c574499fa58e439dd892f, type: 3}
+  m_Name: Talent_FrostNova
+  m_EditorClassIdentifier: Assembly-CSharp::Battle.Logic.BattleTalentConfig
+  id: talent.FrostNova
+  displayName: "\u5BD2\u661F\u672F\u58EB\u5929\u8D4B"
+  designDescription: "\u4ECE\u65E7\u914D\u7F6E\u8FC1\u79FB\uFF1B\u5177\u4F53\u89C4\u5219\u5728Unity\u7EF4\u62A4\u3002"
+  states: []
+  rules:
+  - key: legacy
+    trigger: 4
+    relation: 0
+    priority: 0
+    chance: 1
+    limitPeriod: 0
+    maxTriggers: 1
+    deduplicate: 2
+    any:
+    - all:
+      - kind: 0
+        subject: 0
+        negate: 0
+        number:
+          source: 8
+          stat: 0
+          state: 
+          multiplier: 1
+          offset: 0
+          clamp: 0
+          limits: {x: 0, y: 0}
+        comparison: 0
+        value: 2
+        buff: {fileID: 0}
+        skill: {fileID: 0}
+        skillKind: 0
+        origin: 0
+        tag: 
+      - kind: 3
+        subject: 0
+        negate: 1
+        number:
+          source: 8
+          stat: 0
+          state: 
+          multiplier: 1
+          offset: 0
+          clamp: 0
+          limits: {x: 0, y: 0}
+        comparison: 0
+        value: 2
+        buff: {fileID: 0}
+        skill: {fileID: 0}
+        skillKind: 0
+        origin: 2
+        tag: 
+      - kind: 3
+        subject: 0
+        negate: 1
+        number:
+          source: 8
+          stat: 0
+          state: 
+          multiplier: 1
+          offset: 0
+          clamp: 0
+          limits: {x: 0, y: 0}
+        comparison: 0
+        value: 2
+        buff: {fileID: 0}
+        skill: {fileID: 0}
+        skillKind: 0
+        origin: 3
+        tag: 
+    operations:
+    - kind: 4
+      target: 4
+      sort: 0
+      targetLimit: 0
+      effect:
+        origin: 0
+        key: 
+        growsWithSkill: 0
+        attackGroup: 0
+        deferSelfAdvance: 0
+        overrideTarget: 0
+        targetSide: 0
+        buffValueMultiplier: 0
+        effectType: 0
+        value: 0
+        scaleStat: 0
+        target: 0
+        buffId: 0
+        buff: {fileID: 0}
+        stack: 0
+      dynamicValue: 0
+      number:
+        source: 0
+        stat: 0
+        state: 
+        multiplier: 0
+        offset: 0
+        clamp: 0
+        limits: {x: 0, y: 0}
+      state: 
+      skill: {fileID: 11400000, guid: a18de66ad354eed4f85abf6cab01535c, type: 2}
+      fallback: 1
+      priority: 100
+  authoringComplete: 1

@@ -38,7 +38,14 @@ public class PlayerJumpState : IState
 
     public void PhysicsUpdate()
     {
-        
+        Rigidbody rb = machine.player.rb;
+        if (rb.linearVelocity.y >= 0f)
+        {
+            return;
+        }
+
+        float extraGravityMultiplier = machine.player.playerMovementConfigSO.FallGravityMultiplier - 1f;
+        rb.AddForce(Physics.gravity * extraGravityMultiplier, ForceMode.Acceleration);
     }
 
     public void Update()
@@ -75,9 +82,6 @@ public class PlayerJumpState : IState
             case JumpStateType.JumpOnAir:
                 UpdateOnAir();
                 break;
-            case JumpStateType.JumpEnd:
-                UpdateEnd();
-                break;
         }
     }
 
@@ -99,23 +103,18 @@ public class PlayerJumpState : IState
     }
     private void UpdateOnAir()
     {
-        if(machine.player.Animation.isGrounded)
+        if(!machine.player.Animation.isGrounded)
         {
-            jumpStateType = JumpStateType.JumpEnd;
-            machine.player.Animation.animator.CrossFadeInFixedTime("JumpEnd", 0.05f);
+            return;
         }
-    }
-    private void UpdateEnd()
-    {
-        if(machine.player.Animation.IsAnimationFinished("JumpEnd", 1f))
-        {
-            bool hasMoveInput = machine.player.InputHandler.CanMove
-                && machine.player.InputHandler.inputActions.Player.Move.ReadValue<Vector2>() != Vector2.zero;
-            if(hasMoveInput)
-                machine.ChangeState<PlayerMoveState>();
-            else
-                machine.ChangeState<PlayerIdleState>();
-        }
+
+        bool hasMoveInput = machine.player.InputHandler.CanMove
+            && machine.player.InputHandler.inputActions.Player.Move.ReadValue<Vector2>() != Vector2.zero;
+
+        if(hasMoveInput)
+            machine.ChangeState<PlayerMoveState>();
+        else
+            machine.ChangeState<PlayerIdleState>();
     }
 
 }
@@ -125,6 +124,5 @@ public class PlayerJumpState : IState
 public enum JumpStateType
 {
     JumpStart,
-    JumpOnAir,
-    JumpEnd
+    JumpOnAir
 }

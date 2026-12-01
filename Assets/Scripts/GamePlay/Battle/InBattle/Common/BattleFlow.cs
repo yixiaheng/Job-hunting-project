@@ -17,7 +17,8 @@ namespace Battle.Logic
         private readonly EffectService effectService;       //真正执行伤害、治疗、护盾、Buff 等效果的Service服务
 
         //每创建一个 BattleFlow，都会生成一个新的战斗 ID。战斗实例身份
-        public System.Guid BattleId { get; } = System.Guid.NewGuid();   
+        public BattleReactionEngine Reactions { get; }
+        public System.Guid BattleId { get; } = System.Guid.NewGuid();
         public BattleResult Result { get; private set; } = BattleResult.None;   //战斗结果
         public int TurnCount { get; private set; }  //回合数
         public ActionResolution LastResolution { get; private set; }    //上次的结算结果
@@ -56,6 +57,8 @@ namespace Battle.Logic
             selector = new TargetSelector(units);
             SkillPoints = new BattleSkillPoints(initialSkillPoints, maximumSkillPoints);
             effectService = new EffectService(actionQueue: queue, skillPoints: SkillPoints);
+            Reactions = new BattleReactionEngine(this, effectService);
+            effectService.Fact = (kind, source, target, amount, buff) => Reactions.Publish(kind, source, target, amount, buff);
             this.decider = decider ?? new FirstSkillDecider();
         }
 
@@ -121,6 +124,20 @@ namespace Battle.Logic
                 priority, BattleTargetFallback.AutoSelectFirst, 0);
         }
 
+        private static bool OwnsTalentSkill(BattleUnit owner, SkillConfig skill)
+            => owner.TalentAssets.Exists(t => t != null && System.Linq.Enumerable.Any(t.Rules,
+                r => System.Linq.Enumerable.Any(r.Operations, o => o.Skill == skill)));
+
+        internal BattleActionRequest QueueTalentAction(BattleUnit owner, SkillConfig skill, BattleUnit target,
+            BattleActionOrigin origin, int priority, BattleTargetFallback fallback, string[] path)
+        {
+            if (!owner.IsActive || !units.Contains(owner) || !OwnsTalentSkill(owner, skill)) return null;
+            var request = scheduler.Enqueue(new BattleAction { caster = owner, skill = skill, mainTarget = target },
+                origin, BattleActionExecutionPolicy.FreeAction, priority, fallback, 0);
+            request.ReactionPath = path;
+            return request;
+        }
+
         public bool TryTakeQueuedAction(out BattleActionRequest request)
             => scheduler.TryTakeNext(out request);
 
@@ -149,7 +166,7 @@ namespace Battle.Logic
                 added = true;
             }
             if (added)
-                currentUnit = Peek();
+            { currentUnit = Peek(); Reactions.NextWave(); }
             return added;
         }
 
@@ -201,7 +218,8 @@ namespace Battle.Logic
             SkillConfig skill = action.skill;
             if (skill == null) return new ActionValidation(ActionFailure.MissingSkill);
             bool ownsRegularSkill = action.caster.skills != null && action.caster.skills.Contains(skill);
-            bool ownsTriggeredSkill = ReferenceEquals(action.caster.talentAction, skill);
+            bool ownsTriggeredSkill = ReferenceEquals(action.caster.talentAction, skill)
+                || executingRequest != null && executingRequest.ReactionPath.Length > 0 && OwnsTalentSkill(action.caster, skill);
             if (!ownsRegularSkill && !ownsTriggeredSkill)
                 return new ActionValidation(ActionFailure.SkillNotOwned);
             if (origin == BattleActionOrigin.NormalTurn && skill.kind == SkillKind.Ultimate)
@@ -212,7 +230,7 @@ namespace Battle.Logic
             if ((origin == BattleActionOrigin.FollowUp || origin == BattleActionOrigin.Counter)
                 && !ownsTriggeredSkill)
                 return new ActionValidation(ActionFailure.InvalidActionOrigin);
-            if (skill.energyCost < 0 || skill.skillPointCost < 0 || skill.skillPointGain < 0
+            if (skill.IsAuthoringDraft || skill.energyCost < 0 || skill.skillPointCost < 0 || skill.skillPointGain < 0
                 || skill.effectConfigs == null
                 || !System.Enum.IsDefined(typeof(TargetSide), skill.targetSide)
                 || !System.Enum.IsDefined(typeof(TargetRule), skill.targetRule))
@@ -294,8 +312,6 @@ namespace Battle.Logic
                 currentUnit = submitted.caster;
                 if (normalTurn)
                     queue.BeginTurn(currentUnit);
-                if (turnLifecycle)
-                    BattleTalentResolver.OnTurnStart(currentUnit, units);
                 if (request.IsQueuedAction)
                     scheduler.ConsumeReservation(request);
                 ActionSequence++;
@@ -317,7 +333,11 @@ namespace Battle.Logic
                         EnergyBefore = currentUnit.currentEnergy
                     }
                 };
-                Act(currentUnit, submitted, resolution);
+                Reactions.Begin(resolution, request);
+                Reactions.ActionStart();
+                if (normalTurn) Reactions.TurnStart(currentUnit);
+                if (turnLifecycle && !currentUnit.UsesTalentAssets) BattleTalentResolver.OnTurnStart(currentUnit, units);
+                if (currentUnit.IsActive) Act(currentUnit, submitted, resolution);
                 if (turnLifecycle)
                     TickBuffs(currentUnit);
                 if (normalTurn)
@@ -326,7 +346,9 @@ namespace Battle.Logic
                     queue.EndTurn(currentUnit);
                     queue.ModifyAction(currentUnit, 1f - resolution.SelfActionMultiplier);
                 }
-                IReadOnlyList<BattleAction> triggered = BattleTalentResolver.AfterAction(
+                if (normalTurn) Reactions.Publish(TalentTrigger.TurnEnd, currentUnit, currentUnit);
+                Reactions.Publish(TalentTrigger.ActionEnd, currentUnit, resolution.Record.MainTarget);
+                IReadOnlyList<BattleAction> triggered = currentUnit.UsesTalentAssets ? null : BattleTalentResolver.AfterAction(
                     currentUnit, submitted.skill, resolution, units, queue, request.Origin);
                 if (triggered != null)
                     foreach (BattleAction followUp in triggered)
@@ -334,6 +356,7 @@ namespace Battle.Logic
                 resolution.Record.EndedAt = queue.CurrentTime;
                 resolution.Record.SkillPointsAfter = SkillPoints.Current;
                 resolution.Record.EnergyAfter = currentUnit.currentEnergy;
+                request.ReactionExecuted = true;
                 LastResolution = resolution;
                 actionHistory.Add(resolution.Record);
                 if (turnLifecycle)
@@ -346,6 +369,7 @@ namespace Battle.Logic
             }
             finally
             {
+                Reactions.End();
                 IsExecuting = false;
             }
         }
@@ -470,10 +494,16 @@ namespace Battle.Logic
 
             resolution.Record.PrimaryTargets = new List<BattleUnit>(targets).AsReadOnly();
             if (!targets.Contains(resolution.Record.MainTarget)) resolution.Record.MainTarget = targets.Count > 0 ? targets[0] : null;
+            int attackGroup = -1;
             for (int effectIndex = 0; effectIndex < skill.effectConfigs.Count; effectIndex++)
             {
                 EffectConfig effect = skill.effectConfigs[effectIndex];
                 if (effect == null) continue;
+                if (effect.effectType == EffectType.Damage && effect.attackGroup != attackGroup)
+                {
+                    if (attackGroup >= 0) Reactions.Publish(TalentTrigger.AttackEnd, caster, action.mainTarget, attack: attackGroup);
+                    attackGroup = effect.attackGroup; Reactions.AttackStart(attackGroup);
+                }
                 var effectTargets = effect.overrideTarget
                     ? selector.Select(caster, effect.targetSide, effect.target, action.mainTarget)
                     : targets;
@@ -482,6 +512,7 @@ namespace Battle.Logic
                 effectService.Execute(caster, effectTargets, effect, resolution);
             }
             resolution.ActiveEffectGroup = -1;
+            if (attackGroup >= 0) Reactions.Publish(TalentTrigger.AttackEnd, caster, action.mainTarget, attack: attackGroup);
 
             int energyBefore = caster.currentEnergy;
             caster.ChangeEnergy(skill.energyGain);
@@ -516,6 +547,7 @@ namespace Battle.Logic
                 {
                     string n = b.config != null ? b.config.Name : "Buff";
                     u.buffs.RemoveAt(i);
+                    Reactions.Publish(TalentTrigger.BuffExpired, u, u, b.stacks, b.config);
                     if (b.ownsConfig && b.config != null) Object.Destroy(b.config);
                     Debug.Log($"    {Name(u)}'s [{n}] expired.");
                 }

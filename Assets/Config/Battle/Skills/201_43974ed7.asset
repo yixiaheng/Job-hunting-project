@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fc8fb2b8821ef5f43ba17b3c3ecb2497, type: 3}
+  m_Name: 201_43974ed7
+  m_EditorClassIdentifier: Assembly-CSharp::SkillConfig
+  id: 201
+  Name: "\u4F0A\u8BFA!\u4F0A\u8BFA\uFF01"
+  designDescription: "\u5E73a\uFF0C\u9020\u621050%\u653B\u51FB\u529B\u7684\u4F24\u5BB3"
+  authoringDraft: 1
+  tags: []
+  kind: 0
+  element: 1
+  skillPointCost: 0
+  skillPointGain: 1
+  energyCost: 0
+  energyGain: 20
+  targetRule: 0
+  targetSide: 1
+  effectConfigs:
+  - origin: 0
+    key: seraino0.1
+    growsWithSkill: 0
+    attackGroup: 0
+    deferSelfAdvance: 0
+    overrideTarget: 0
+    targetSide: 1
+    buffValueMultiplier: 0
+    effectType: 0
+    value: 0.5
+    scaleStat: 0
+    target: 0
+    buffId: 0
+    buff: {fileID: 0}
+    stack: 0

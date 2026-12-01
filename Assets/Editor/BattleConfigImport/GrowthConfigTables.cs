@@ -136,6 +136,7 @@ namespace Battle.Editor.ConfigImport
                     if (!ids.Contains(r.Id)) Error(r, "growthId", "子表不能单独更新，主体必须出现在CharacterGrowth。");
             var items = index.Watched.OfType<Game.Inventory.ItemConfig>().ToArray();
             var itemIds = new HashSet<string>(items.Select(i => i.id), StringComparer.Ordinal);
+            itemIds.UnionWith(data.Rows("Materials").Select(r => r.Get<string>("itemId")));
             foreach (var parent in parents)
             {
                 var gs = data.Rows("CharacterGrowthStages").Where(r => r.Id == parent.Id).OrderBy(r => r.Get<int>("stage")).ToArray();
@@ -161,7 +162,7 @@ namespace Battle.Editor.ConfigImport
                 {
                     string id = parent.Get<string>(field);
                     if (id.Length == 0) Warn(parent, field, "尚未指定碎片道具，升阶前需补齐。");
-                    else if (!itemIds.Contains(id)) Error(parent, field, "找不到道具ID：" + id + "；请在物品系统配置合法道具。");
+                    else if (!itemIds.Contains(id)) Error(parent, field, "找不到材料ID：" + id + "。请在本工作簿的 Materials 正式表登记相同的 itemId（可同批创建，无需先去Unity）；RefMaterials仅供查询，手动新增行不会导入。请同时检查ID拼写并保存Excel。");
                 }
                 if ((long)parent.Get<int>("experienceBase") + (long)parent.Get<int>("experiencePerLevel") * 80 > int.MaxValue
                     || parent.Get<int>("experienceBase") + (long)parent.Get<int>("experiencePerLevel") <= 0)

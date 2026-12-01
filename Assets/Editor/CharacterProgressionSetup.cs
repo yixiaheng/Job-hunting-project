@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -146,10 +146,11 @@ public static class CharacterProgressionSetup
         int index = 0;
         foreach (var unit in runtime.units.Units.Where(u => u != null))
         {
+            if (unit.UsesTalentAssets || unit.growth != null) { index++; continue; }
             var growth = Asset<CharacterGrowthConfig>(Root + "/Growth_" + unit.id + ".asset");
             unit.growth = growth;
             growth.shardItem = "shard_" + unit.id;
-            growth.talent = (CharacterTalent)(index + 1);
+            growth.talent = Enum.IsDefined(typeof(CharacterTalent), index + 1) ? (CharacterTalent)(index + 1) : CharacterTalent.None;
             growth.effectGrowth.Clear();
             growth.primaryStat = index == 0 ? StatType.Defence : StatType.Attack;
             growth.talentValue = index == 0 ? .3f : index == 3 ? .2f : .1f;

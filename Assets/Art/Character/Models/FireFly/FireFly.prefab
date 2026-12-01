@@ -1268,6 +1268,38 @@ MonoBehaviour:
   m_EditorClassIdentifier: MagicaClothV2::MagicaCloth2.MagicaSphereCollider
   center: {x: 0, y: 0, z: 0}
   size: {x: 0.034, y: 0.1, z: 0.1}
+--- !u!1 &4941313170714011433
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4113999736040472535}
+  m_Layer: 6
+  m_Name: "\u6B66\u5668"
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4113999736040472535
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4941313170714011433}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 3890167607090285441}
+  m_Father: {fileID: 83548258172449098}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &4969264261855354829
 GameObject:
   m_ObjectHideFlags: 0
@@ -1681,13 +1713,13 @@ MonoBehaviour:
   serializeData2:
     selectionData:
       positions:
-      - x: 0.035548985
+      - x: 0.035548925
         y: 1.0953588
         z: 0.09969729
       - x: 0.041229963
         y: 1.0553833
         z: 0.10432726
-      - x: 0.046977937
+      - x: 0.046977997
         y: 1.0139993
         z: 0.10944021
       - x: 0.052983165
@@ -1729,22 +1761,22 @@ MonoBehaviour:
       - x: 0.1279127
         y: 0.96979934
         z: 0.056310833
-      - x: 0.14349061
+      - x: 0.14349055
         y: 0.9213743
         z: 0.054677725
-      - x: 0.16060752
+      - x: 0.16060746
         y: 0.86731654
         z: 0.052788317
       - x: 0.0928939
         y: 1.0953588
         z: 0.035487294
-      - x: 0.10773903
+      - x: 0.10773909
         y: 1.0553832
         z: 0.028268099
       - x: 0.12275934
         y: 1.0139993
         z: 0.02150464
-      - x: 0.13845176
+      - x: 0.13845181
         y: 0.9697991
         z: 0.014741302
       - x: 0.15531313
@@ -1780,10 +1812,10 @@ MonoBehaviour:
       - x: 0.08680403
         y: 1.0139993
         z: -0.046310067
-      - x: 0.09790021
+      - x: 0.09790015
         y: 0.9697992
         z: -0.06293255
-      - x: 0.10982293
+      - x: 0.10982299
         y: 0.9213743
         z: -0.0806337
       - x: 0.12292367
@@ -1858,7 +1890,7 @@ MonoBehaviour:
       - x: -0.10982293
         y: 0.9213741
         z: -0.08063394
-      - x: -0.12292367
+      - x: -0.12292361
         y: 0.8673163
         z: -0.10007477
       - x: -0.08582276
@@ -1870,10 +1902,10 @@ MonoBehaviour:
       - x: -0.11341488
         y: 1.0139993
         z: -0.015196443
-      - x: -0.1279127
+      - x: -0.12791276
         y: 0.9697992
         z: -0.027295649
-      - x: -0.14349061
+      - x: -0.14349055
         y: 0.92137414
         z: -0.040187776
       - x: -0.16060746
@@ -1933,19 +1965,19 @@ MonoBehaviour:
       - x: -0.12292361
         y: 0.86731654
         z: 0.098056614
-      - x: -0.035548985
+      - x: -0.035548925
         y: 1.0953588
         z: 0.09969729
       - x: -0.041229904
         y: 1.0553833
         z: 0.10432726
-      - x: -0.046977937
+      - x: -0.046977997
         y: 1.0139995
         z: 0.10944027
       - x: -0.052983165
         y: 0.96979934
         z: 0.11509901
-      - x: -0.059435785
+      - x: -0.059435725
         y: 0.9213743
         z: 0.121366024
       - x: -0.06652582
@@ -2393,6 +2425,72 @@ MonoBehaviour:
   m_EditorClassIdentifier: MagicaClothV2::MagicaCloth2.MagicaSphereCollider
   center: {x: 0, y: 0, z: 0}
   size: {x: 0.034, y: 0.1, z: 0.1}
+--- !u!1001 &3636128584015572074
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 4113999736040472535}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: 62fd163208672084e808c63d57248034, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0.15100017
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 62fd163208672084e808c63d57248034, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.008000065
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 62fd163208672084e808c63d57248034, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0.10099968
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 62fd163208672084e808c63d57248034, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: -0.48036858
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 62fd163208672084e808c63d57248034, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0.70669216
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 62fd163208672084e808c63d57248034, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.5194536
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 62fd163208672084e808c63d57248034, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0.00044884015
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 62fd163208672084e808c63d57248034, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: -42.725
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 62fd163208672084e808c63d57248034, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 222.86
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 62fd163208672084e808c63d57248034, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 89.909
+      objectReference: {fileID: 0}
+    - target: {fileID: -1486695512593617210, guid: 62fd163208672084e808c63d57248034, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: b01edd0f5ff24d9438ddcae2db45a13d, type: 2}
+    - target: {fileID: 919132149155446097, guid: 62fd163208672084e808c63d57248034, type: 3}
+      propertyPath: m_Name
+      value: "\u5251"
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 62fd163208672084e808c63d57248034, type: 3}
+--- !u!4 &3890167607090285441 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 62fd163208672084e808c63d57248034, type: 3}
+  m_PrefabInstance: {fileID: 3636128584015572074}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &7023558717288644928
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3023,7 +3121,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: b3c0fb07e15449242ad4865f0a5c0f7c, type: 3}
       propertyPath: m_Name
-      value: Player
+      value: FireFly
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: b3c0fb07e15449242ad4865f0a5c0f7c, type: 3}
       propertyPath: m_Layer
@@ -3483,6 +3581,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 747969231759637169, guid: b3c0fb07e15449242ad4865f0a5c0f7c, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1128054620051192819}
+    - targetCorrespondingSourceObject: {fileID: 6940156712178298890, guid: b3c0fb07e15449242ad4865f0a5c0f7c, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4113999736040472535}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: b3c0fb07e15449242ad4865f0a5c0f7c, type: 3}
       insertIndex: -1
@@ -4550,13 +4651,13 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7906588806946208785}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b2d8418b0b9634b1892b0268dd9c2743, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Animation.Rigging::UnityEngine.Animations.Rigging.BoneRenderer
   boneShape: 1
-  drawBones: 0
+  drawBones: 1
   drawTripods: 0
   boneSize: 1
   tripodSize: 1

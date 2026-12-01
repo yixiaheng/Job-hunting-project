@@ -283,6 +283,50 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 8246773396484037638, guid: 3ec9184881f3de04797cdd2cba7d8016, type: 3}
+--- !u!1 &20207568
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 20207570}
+  - component: {fileID: 20207569}
+  m_Layer: 0
+  m_Name: GetCharacter
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &20207569
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 20207568}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8434af6dad98fc14d8acf88f498cfa9f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GetCharacter
+--- !u!4 &20207570
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 20207568}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 2.60837, y: 0.05109, z: -0.9881}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!64 &21030229
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -31639,6 +31683,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
   rb: {fileID: 0}
   playerMovementConfigSO: {fileID: 11400000, guid: e83a07412acb5b14da93cc6204a216da, type: 2}
+  weapon: {fileID: 133525474607429646}
   coyoteTime: 0.12
 --- !u!54 &1853093360
 Rigidbody:
@@ -31756,8 +31801,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GroundCheck
   GroundCheckPoint: {fileID: 1396121474}
-  GroundCheckRadius: 0.16
-  GroundCheckDistance: 0.2
+  GroundCheckRadius: 0.05
+  GroundCheckDistance: 0.29
   groundLayer:
     serializedVersion: 2
     m_Bits: 128
@@ -41616,15 +41661,7 @@ PrefabInstance:
     m_TransformParent: {fileID: 1853093363}
     m_Modifications:
     - target: {fileID: 119775588146814976, guid: 59bd166c883a13c4b81300500ca9bbed, type: 3}
-      propertyPath: drawBones
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 119775588146814976, guid: 59bd166c883a13c4b81300500ca9bbed, type: 3}
       propertyPath: m_Enabled
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 119775588146814976, guid: 59bd166c883a13c4b81300500ca9bbed, type: 3}
-      propertyPath: drawTripods
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7418000390805513899, guid: 59bd166c883a13c4b81300500ca9bbed, type: 3}
@@ -41676,6 +41713,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 59bd166c883a13c4b81300500ca9bbed, type: 3}
+--- !u!1 &133525474607429646 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4941313170714011433, guid: 59bd166c883a13c4b81300500ca9bbed, type: 3}
+  m_PrefabInstance: {fileID: 133525474607429645}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -41696,3 +41738,4 @@ SceneRoots:
   - {fileID: 798858262}
   - {fileID: 970607542}
   - {fileID: 1656766893}
+  - {fileID: 20207570}

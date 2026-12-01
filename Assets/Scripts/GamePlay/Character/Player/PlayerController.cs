@@ -8,6 +8,7 @@ public class PlayerController : MonoBehaviour
     public PlayerMoveStateMachine playerMoveStateMachine { get; private set; }
     public PlayerAnimation Animation { get; private set; }
     public PlayerMovementConfigSO playerMovementConfigSO;
+    public GameObject weapon;
     private GroundCheck groundCheck;
     private Vector3 currentDirection;
     private float airborneTime;
@@ -37,15 +38,15 @@ public class PlayerController : MonoBehaviour
     void Update()
     {
         if (IsScenePaused) return;
+
+        UpdateStateData();
         if (!InputHandler.CanMove && Animation.isGrounded)
         {
             if (playerMoveStateMachine.currentState is PlayerMoveState)
                 playerMoveStateMachine.ChangeState<PlayerIdleState>();
-            UpdateStateData();
             return;
         }
         playerMoveStateMachine.currentState.Update();
-        UpdateStateData();
     }
 
     void FixedUpdate()

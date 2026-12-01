@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using System.Collections.Generic;
 
 /// <summary>
@@ -21,4 +21,10 @@ public class UnitConfig : ScriptableObject
     public GameObject prefab;
     public List<SkillConfig> skills = new();
     public SkillConfig talentAction;
+    [SerializeField] private List<Battle.Logic.BattleTalentBinding> talents = new();
+    public IReadOnlyList<Battle.Logic.BattleTalentBinding> Talents => talents;
+    [SerializeField] private bool usesTalentAssets;
+    public bool UsesTalentAssets => usesTalentAssets;
+    public void SetTalentBindings(List<Battle.Logic.BattleTalentBinding> value)
+    { talents = value ?? new List<Battle.Logic.BattleTalentBinding>(); usesTalentAssets = true; }
 }

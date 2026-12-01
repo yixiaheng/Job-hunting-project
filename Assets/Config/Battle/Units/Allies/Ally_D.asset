@@ -56,3 +56,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 4977350aac2d47a4985df701c54071d3, type: 2}
   - {fileID: 11400000, guid: 041cea0f12ef479a8e68ccdbabb9c6e7, type: 2}
   talentAction: {fileID: 0}
+  talents:
+  - talent: {fileID: 11400000, guid: 8935bcab61731d244b15cadfe3662f34, type: 2}
+    unlockLevel: 60
+  usesTalentAssets: 1

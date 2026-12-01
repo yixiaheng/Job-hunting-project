@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -25,12 +25,12 @@ namespace Battle.Editor.ConfigImport
 
     public static class ConfigImportService
     {
-        public const string DefaultWorkbook = "ConfigTables/战斗配置.xlsx";
+        public const string DefaultWorkbook = "ConfigTables/战斗配置_内容登记.xlsx";
         public const string BackupRoot = "ConfigImportBackups";
         public const string LastReport = "ConfigImportBackups/LatestReport.txt";
         internal static string ExportScope = "Assets/Config";
         internal static Action<int> AfterWriteForVerification;
-        public static IConfigTableAdapter Adapter { get; } = new BattleConfigTableAdapter();
+        public static IConfigTableAdapter Adapter { get; } = new ContentConfigTableAdapter();
         public static string Hash(byte[] bytes) { using var hash = SHA256.Create(); return BitConverter.ToString(hash.ComputeHash(bytes)).Replace("-", "").ToLowerInvariant(); }
         public static string FileHash(string path) => File.Exists(path) ? Hash(File.ReadAllBytes(path)) : "missing";
 
@@ -130,6 +130,8 @@ namespace Battle.Editor.ConfigImport
         public static string Apply(ConfigImportPlan plan, bool confirmClear = false)
         {
             EnsureEditorReady();
+            if (plan != null && plan.Metadata.TryGetValue("formatVersion", out var format) && format != "3")
+                throw new InvalidOperationException("旧版只允许预览，请先另存为新版。技能行为以当前Unity资产为准，不从旧Excel恢复。");
             if (plan == null || !plan.IsValid) throw new InvalidOperationException("必须先完成无错误的校验与预览。");
             if (plan.RequiresClearConfirmation && !confirmClear) throw new InvalidOperationException("本次将清空现有子列表；请检查清空差异并明确确认。");
             if (FindPendingBackup() != null) throw new InvalidOperationException("存在未完成导入，请先恢复上次备份。");
@@ -174,6 +176,10 @@ namespace Battle.Editor.ConfigImport
                 foreach (var p in current.Skills) map["Skills/" + p.Key] = p.Value;
                 foreach (var p in current.Growths) map["Growth/" + p.Key] = p.Value;
                 foreach (var p in current.Units) map["Units/" + p.Key] = p.Value;
+                foreach (var p in current.Talents) map["Talents/" + p.Key] = p.Value;
+                foreach (var p in current.Materials) map["Materials/" + p.Key] = p.Value;
+                if (current.Catalog != null) foreach (var p in current.Catalog.Units.Where(u => u != null)) map["Units/" + p.id] = p;
+                if (current.Items != null) foreach (var p in current.Items.items.Where(i => i != null)) map["Materials/" + p.id] = p;
                 foreach (var u in plan.Updates.Where(u => u.IsNew))
                 {
                     EnsureAssetFolder(Path.GetDirectoryName(u.Path).Replace('\\', '/'));
@@ -252,9 +258,14 @@ namespace Battle.Editor.ConfigImport
         [Serializable] private sealed class BackupAsset { public string path, guid, fileHash, metaHash; public bool existed; }
         private static void SaveManifest(string folder, BackupManifest manifest)
         {
-            string path = folder + "/manifest.json", temp = path + ".tmp";
+            string path = folder + "/manifest.json", temp = path + ".tmp", previous = path + ".previous";
             File.WriteAllText(temp, JsonUtility.ToJson(manifest, true));
-            if (File.Exists(path)) File.Replace(temp, path, null); else File.Move(temp, path);
+            if (File.Exists(path))
+            {
+                if (File.Exists(previous)) File.Delete(previous);
+                File.Replace(temp, path, previous);
+            }
+            else File.Move(temp, path);
         }
         public static string FindPendingBackup()
         {

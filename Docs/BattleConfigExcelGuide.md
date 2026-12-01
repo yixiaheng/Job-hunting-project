@@ -1,5 +1,7 @@
 # 战斗配置 Excel 导入使用说明
 
+> 2026-11-30：当前工作流已升级为 v3，见 [Excel登记与Unity配置指南](ContentAuthoringGuide.md)。本文保留旧版行为配表说明作历史参考；新版Excel只登记技能/天赋名称与描述，具体效果在Unity配置，不能再按本文的SkillEffects操作导入行为。
+
 ## 1. 入口与数据流
 
 Unity 菜单：**Tools > Battle > 配置表工作台**。

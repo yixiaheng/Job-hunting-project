@@ -1,0 +1,118 @@
+[
+  {
+    "file": "ConfigTables\\战斗配置_内容登记.xlsx",
+    "sheets": [
+      "Instructions",
+      "Units",
+      "Skills",
+      "UnitSkills",
+      "Materials",
+      "Talents",
+      "UnitTalents",
+      "GrowthStages",
+      "CharacterGrowth",
+      "CharacterGrowthStages",
+      "CharacterRanks",
+      "SkillEffectGrowth",
+      "Enums",
+      "Meta",
+      "RefUnits",
+      "RefSkills",
+      "RefBuffs",
+      "RefCharacterGrowth",
+      "RefMaterials",
+      "RefTalents",
+      "RefSkillEffects"
+    ],
+    "bodyFontColor": {
+      "rgb": "FF243247"
+    }
+  },
+  {
+    "file": "ConfigTables\\战斗配置_内容登记_当前资产.xlsx",
+    "sheets": [
+      "Instructions",
+      "Units",
+      "Skills",
+      "UnitSkills",
+      "Materials",
+      "Talents",
+      "UnitTalents",
+      "GrowthStages",
+      "CharacterGrowth",
+      "CharacterGrowthStages",
+      "CharacterRanks",
+      "SkillEffectGrowth",
+      "Enums",
+      "Meta",
+      "RefUnits",
+      "RefSkills",
+      "RefBuffs",
+      "RefCharacterGrowth",
+      "RefMaterials",
+      "RefTalents",
+      "RefSkillEffects"
+    ],
+    "bodyFontColor": {
+      "rgb": "FF243247"
+    }
+  },
+  {
+    "file": "ConfigTables\\战斗配置_内容登记模板.xlsx",
+    "sheets": [
+      "Instructions",
+      "Units",
+      "Skills",
+      "UnitSkills",
+      "Materials",
+      "Talents",
+      "UnitTalents",
+      "GrowthStages",
+      "CharacterGrowth",
+      "CharacterGrowthStages",
+      "CharacterRanks",
+      "SkillEffectGrowth",
+      "Enums",
+      "Meta",
+      "RefUnits",
+      "RefSkills",
+      "RefBuffs",
+      "RefCharacterGrowth",
+      "RefMaterials",
+      "RefTalents",
+      "RefSkillEffects"
+    ],
+    "bodyFontColor": {
+      "rgb": "FF243247"
+    }
+  },
+  {
+    "file": "ConfigTables\\战斗配置_新角色示例.xlsx",
+    "sheets": [
+      "Instructions",
+      "Units",
+      "Skills",
+      "UnitSkills",
+      "Materials",
+      "Talents",
+      "UnitTalents",
+      "GrowthStages",
+      "CharacterGrowth",
+      "CharacterGrowthStages",
+      "CharacterRanks",
+      "SkillEffectGrowth",
+      "Enums",
+      "Meta",
+      "RefUnits",
+      "RefSkills",
+      "RefBuffs",
+      "RefCharacterGrowth",
+      "RefMaterials",
+      "RefTalents",
+      "RefSkillEffects"
+    ],
+    "bodyFontColor": {
+      "rgb": "FF243247"
+    }
+  }
+]

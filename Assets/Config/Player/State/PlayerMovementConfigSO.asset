@@ -16,3 +16,4 @@ MonoBehaviour:
   Run_Velocity: 2.5
   Sprint_Velocity: 5
   JumpForce: 5
+  fallGravityMultiplier: 2

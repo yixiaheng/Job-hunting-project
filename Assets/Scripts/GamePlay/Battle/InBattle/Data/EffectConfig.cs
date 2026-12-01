@@ -1,4 +1,4 @@
-﻿/// <summary>标识主动技能、天赋或装备触发的效果来源。</summary>
+/// <summary>标识主动技能、天赋或装备触发的效果来源。</summary>
 public enum EffectOrigin
 {
     ActiveSkill,
@@ -13,6 +13,8 @@ public class EffectConfig
     public EffectOrigin origin;
     public string key;
     public bool growsWithSkill;
+    [UnityEngine.Min(0)] public int attackGroup;
+    public bool deferSelfAdvance = true;
     public bool overrideTarget;
     public TargetSide targetSide;
     public float buffValueMultiplier = 1f;

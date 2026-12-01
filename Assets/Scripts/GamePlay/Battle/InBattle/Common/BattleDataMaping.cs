@@ -40,6 +40,10 @@ namespace Battle.Logic
                 talentAction = cfg.talentAction
             };
             unit.SetOffensiveStats(stats.OffensiveStats);
+            unit.UsesTalentAssets = cfg.UsesTalentAssets;
+            foreach (var binding in cfg.Talents)
+                if (binding != null && binding.Talent != null && binding.UnlockLevel <= unit.Level)
+                    unit.TalentAssets.Add(binding.Talent);
             return unit;
         }
     }

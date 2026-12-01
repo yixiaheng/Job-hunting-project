@@ -16,8 +16,8 @@ public class PlayerMoveState : IState
     public void Enter()
     {
         Debug.Log("进入MoveState");
-        moveType = MoveType.Walk;
-        machine.player.Animation.animator.CrossFadeInFixedTime("Walk_", 0.1f);
+        moveType = GetRequestedMoveType();
+        machine.player.Animation.animator.CrossFadeInFixedTime(GetAnimationName(moveType), 0.1f);
     }
 
     public void Exit()
@@ -72,27 +72,32 @@ public class PlayerMoveState : IState
 
     private void CalculateType()
     {
+        MoveType requestedMoveType = GetRequestedMoveType();
+        if(moveType == requestedMoveType)
+            return;
+
+        moveType = requestedMoveType;
+        machine.player.Animation.animator.CrossFadeInFixedTime(GetAnimationName(moveType), 0.1f);
+    }
+
+    private static MoveType GetRequestedMoveType()
+    {
         if(Mouse.current.rightButton.isPressed)
+            return MoveType.Sprint;
+        if(Keyboard.current.shiftKey.isPressed)
+            return MoveType.Walk;
+        return MoveType.Run;
+    }
+
+    private static string GetAnimationName(MoveType type)
+    {
+        return type switch
         {
-            if(moveType == MoveType.Sprint)
-                return;
-            moveType = MoveType.Sprint;
-            machine.player.Animation.animator.CrossFadeInFixedTime("Sprint_", 0.1f);
-        }
-        else if(Keyboard.current.shiftKey.isPressed)
-        {
-            if(moveType == MoveType.Walk)
-                return;
-            moveType = MoveType.Walk;
-            machine.player.Animation.animator.CrossFadeInFixedTime("Walk_", 0.1f);
-        }
-        else
-        {
-            if(moveType == MoveType.Run)
-                return;
-            moveType = MoveType.Run;
-            machine.player.Animation.animator.CrossFadeInFixedTime("Run_", 0.1f);
-        }
+            MoveType.Walk => "Walk_",
+            MoveType.Run => "Run_",
+            MoveType.Sprint => "Sprint_",
+            _ => "Idle"
+        };
     }
 
     public Vector3 GetCameraRelativeDirection(Vector2 input)

@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3acc58f74992fb7498d78c3ba916b5c7, type: 3}
+  m_Name: Heinrich_Kunhardt_Blood_Red_Dual_Blades_0cf4d7a0
+  m_EditorClassIdentifier: Assembly-CSharp::UnitConfig
+  id: Heinrich Kunhardt_Blood Red Dual Blades
+  displayName: "\u6D77\u56E0\u91CC\u5E0C\xB7\u6606\u54C8\u7279"
+  icon: {fileID: -8971982567063624914, guid: 05175b357938a044795f3b9d5b5fcd0c, type: 3}
+  growth: {fileID: 11400000, guid: c6ae23c8df9c40548a1eba374ed88413, type: 2}
+  element: 0
+  path: 6
+  baseStats: {fileID: 8232393383009226744}
+  prefab: {fileID: 1333447963042740366, guid: de5460dfed97b184ab26d727b4a268c8, type: 3}
+  skills:
+  - {fileID: 11400000, guid: c6c14c0d584c5a14d8afe6e0f8f390eb, type: 2}
+  - {fileID: 11400000, guid: ba2221d30685f7b429bd9c3aba17b2a6, type: 2}
+  - {fileID: 11400000, guid: 0bc56267aba4fb94badfb8bb07c26214, type: 2}
+  talentAction: {fileID: 0}
+  talents: []
+  usesTalentAssets: 1
+--- !u!114 &8232393383009226744
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 79a96e929419ec4409727489cf8030ab, type: 3}
+  m_Name: BaseStats
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Characters.UnitBaseStatsConfig
+  health: 165
+  attack: 75
+  defence: 24
+  speed: 102
+  startEnergy: 0
+  maxEnergy: 100
+  offensiveStats:
+    critRate: 0.05
+    critDamage: 0.5
+    breakEffect: 0
+    breakEfficiencyBonus: 0
+    elementalDamage:
+      physical: 0
+      fire: 0
+      ice: 0
+      lightning: 0
+      wind: 0
+      quantum: 0
+      imaginary: 0

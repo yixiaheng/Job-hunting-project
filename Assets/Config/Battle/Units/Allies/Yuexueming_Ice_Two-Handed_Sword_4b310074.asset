@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &-5457903334660961201
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 79a96e929419ec4409727489cf8030ab, type: 3}
+  m_Name: BaseStats
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Characters.UnitBaseStatsConfig
+  health: 145
+  attack: 82
+  defence: 22
+  speed: 106
+  startEnergy: 0
+  maxEnergy: 100
+  offensiveStats:
+    critRate: 0.05
+    critDamage: 0.5
+    breakEffect: 0
+    breakEfficiencyBonus: 0
+    elementalDamage:
+      physical: 0
+      fire: 0
+      ice: 0
+      lightning: 0
+      wind: 0
+      quantum: 0
+      imaginary: 0
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3acc58f74992fb7498d78c3ba916b5c7, type: 3}
+  m_Name: Yuexueming_Ice_Two-Handed_Sword_4b310074
+  m_EditorClassIdentifier: Assembly-CSharp::UnitConfig
+  id: Yuexueming_Ice Two-Handed Sword
+  displayName: "\u6708\u96EA\u547D"
+  icon: {fileID: -7632148012377727082, guid: 1ef91de9ac95dc147851641ef1f8bfb5, type: 3}
+  growth: {fileID: 11400000, guid: eba357a06c25efc4aa885a472e5b1732, type: 2}
+  element: 1
+  path: 2
+  baseStats: {fileID: -5457903334660961201}
+  prefab: {fileID: 1281137324612112832, guid: 65f69a8f8cf45f7489023fdb790a2afd, type: 3}
+  skills:
+  - {fileID: 11400000, guid: 98c59ace7c9c538479a5dcd9e06bbcbe, type: 2}
+  - {fileID: 11400000, guid: 3deaffcc5c463c84ca1bb6f9c2387fa6, type: 2}
+  - {fileID: 11400000, guid: e7388f06e40caf4469742293ddc782be, type: 2}
+  talentAction: {fileID: 0}
+  talents: []
+  usesTalentAssets: 1

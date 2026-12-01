@@ -10,4 +10,9 @@ public class PlayerMovementConfigSO : ScriptableObject
 
     [Header("跳跃施加的力")]
     public float JumpForce;
+
+    [Header("下落手感")]
+    [SerializeField, Min(1f)] private float fallGravityMultiplier = 2f;
+
+    public float FallGravityMultiplier => fallGravityMultiplier;
 }

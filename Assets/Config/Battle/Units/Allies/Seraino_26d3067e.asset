@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3acc58f74992fb7498d78c3ba916b5c7, type: 3}
+  m_Name: Seraino_26d3067e
+  m_EditorClassIdentifier: Assembly-CSharp::UnitConfig
+  id: Seraino
+  displayName: "\u585E\u62C9\u4F0A\u8BFA_\u6CD5\u5E08"
+  icon: {fileID: -6251390184894310739, guid: b936893e681c37843829e1db1c5a61af, type: 3}
+  growth: {fileID: 11400000, guid: 15bd238a5874705498b8973c1cc487a1, type: 2}
+  element: 1
+  path: 5
+  baseStats: {fileID: 5016765994303059931}
+  prefab: {fileID: 3756068773231304076, guid: 9a5ad33da5b40c64f9259d5d5ab8a94f, type: 3}
+  skills:
+  - {fileID: 11400000, guid: 5bbbec9d3a783c64286d9dc414980c8a, type: 2}
+  - {fileID: 11400000, guid: c1fe1094e74de0144848f5e21f6c6cd4, type: 2}
+  - {fileID: 11400000, guid: d8ad78a64f51838409af60df1ea2d195, type: 2}
+  talentAction: {fileID: 0}
+  talents: []
+  usesTalentAssets: 0
+--- !u!114 &5016765994303059931
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 79a96e929419ec4409727489cf8030ab, type: 3}
+  m_Name: BaseStats
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Characters.UnitBaseStatsConfig
+  health: 175
+  attack: 40
+  defence: 22
+  speed: 120
+  startEnergy: 0
+  maxEnergy: 100
+  offensiveStats:
+    critRate: 0.05
+    critDamage: 0.5
+    breakEffect: 0
+    breakEfficiencyBonus: 0
+    elementalDamage:
+      physical: 0
+      fire: 0
+      ice: 0
+      lightning: 0
+      wind: 0
+      quantum: 0
+      imaginary: 0

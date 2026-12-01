@@ -105,6 +105,9 @@ namespace Battle.Editor.ConfigImport
         internal static Object Resolve(ConfigAssetIndex index, string sheet, string id)
         {
             if (index == null) return null;
+            if (sheet == "Talents") return index.Talents.TryGetValue(id, out var talent) ? talent : null;
+            if (sheet == "Materials") return index.Materials.TryGetValue(id, out var material) ? material : null;
+            if (sheet == "UnitTalents") return index.Units.TryGetValue(id, out var owner) ? owner : null;
             if (sheet == "GrowthStages") return GrowthConfigTables.Shared;
             if (GrowthConfigTables.IsSheet(sheet)) return index.Growths.TryGetValue(id, out var growth) ? growth : null;
             if (sheet == "Units" || sheet == "UnitSkills" || sheet == "Growth") return index.Units.TryGetValue(id, out var u) ? u : null;

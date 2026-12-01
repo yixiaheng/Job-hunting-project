@@ -1,8 +1,8 @@
 {
-  "passed": true,
-  "error": null,
-  "completedAt": "2026-11-27T22:18:51.1227625+08:00",
-  "checkCount": 28,
+  "passed": false,
+  "error": "System.InvalidOperationException: batch unit/skill copy creates matching growth and remaps effect keys\r\n  at Battle.Editor.ConfigImport.GrowthConfigImportVerification.<Run>g__Check|0_0 (System.Boolean value, System.String label, Battle.Editor.ConfigImport.GrowthConfigImportVerification+<>c__DisplayClass0_0& ) [0x00009] in E:\\unity\\Job hunting project\\Assets\\Editor\\BattleConfigImport\\GrowthConfigImportVerification.cs:25 \r\n  at Battle.Editor.ConfigImport.GrowthConfigImportVerification.Run () [0x00c03] in E:\\unity\\Job hunting project\\Assets\\Editor\\BattleConfigImport\\GrowthConfigImportVerification.cs:106 ",
+  "completedAt": "2026-11-30T18:07:29.2092772+08:00",
+  "checkCount": 21,
   "checks": [
     "export five growth sheets and unit binding",
     "Chinese filename parses and seven stages roundtrip",
@@ -24,13 +24,6 @@
     "same-import skill/growth key migration succeeds",
     "valid preview: ",
     "new unit binds same-workbook new growth asset",
-    "new dependency chain is repeatable without writes",
-    "batch unit/skill copy creates matching growth and remaps effect keys",
-    "v2 missing growth sheet rejected",
-    "v1 missing new sheets and growthId preserves existing growth bindings and values",
-    "unsaved growth invalidates preview/apply",
-    "rollback fixture updates exactly shared table and growth",
-    "write failure triggers rollback",
-    "rollback restores both growth and shared-curve bytes/GUID"
+    "new dependency chain is repeatable without writes"
   ]
 }

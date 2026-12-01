@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3acc58f74992fb7498d78c3ba916b5c7, type: 3}
+  m_Name: Vera_Valkyrie_Warhammer_e168b1ff
+  m_EditorClassIdentifier: Assembly-CSharp::UnitConfig
+  id: Vera Valkyrie_Warhammer
+  displayName: "\u8587\u62C9\xB7\u74E6\u5C14\u57FA\u91CC"
+  icon: {fileID: 2191387004103039575, guid: 106d92c3ff5686e49b5b2fdc5925754e, type: 3}
+  growth: {fileID: 11400000, guid: 9bfba1ff38959144aad6b25f669cac43, type: 2}
+  element: 6
+  path: 0
+  baseStats: {fileID: 9167701464628186823}
+  prefab: {fileID: 4730468231064627297, guid: ce6c5375f4e341c49b41fb893ac33f28, type: 3}
+  skills:
+  - {fileID: 11400000, guid: a1dae6ac03d479841892df96f2d101c3, type: 2}
+  - {fileID: 11400000, guid: c6f5d842b7fd8fc4b8a11a6c83b24c39, type: 2}
+  - {fileID: 11400000, guid: df0211c0763866948ae90a6b644c77cf, type: 2}
+  talentAction: {fileID: 0}
+  talents: []
+  usesTalentAssets: 1
+--- !u!114 &9167701464628186823
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 79a96e929419ec4409727489cf8030ab, type: 3}
+  m_Name: BaseStats
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Characters.UnitBaseStatsConfig
+  health: 200
+  attack: 42
+  defence: 45
+  speed: 98
+  startEnergy: 0
+  maxEnergy: 100
+  offensiveStats:
+    critRate: 0.05
+    critDamage: 0.5
+    breakEffect: 0
+    breakEfficiencyBonus: 0
+    elementalDamage:
+      physical: 0
+      fire: 0
+      ice: 0
+      lightning: 0
+      wind: 0
+      quantum: 0
+      imaginary: 0

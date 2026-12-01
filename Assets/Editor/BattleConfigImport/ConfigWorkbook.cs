@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -11,7 +11,7 @@ namespace Battle.Editor.ConfigImport
 {
     public static class ConfigWorkbook
     {
-        public const string Version = "2";
+        public const string Version = "3";
         public static ConfigTableData Read(string path, IReadOnlyList<TableSchema> schemas, List<ImportMessage> messages)
         {
             var data = new ConfigTableData();
@@ -39,9 +39,10 @@ namespace Battle.Editor.ConfigImport
                     if (key.Length > 0) data.Metadata[key] = Value(row.Elements<Cell>().FirstOrDefault(c => Letters(c.CellReference) == "B"));
                 }
                 if (Value(cells.FirstOrDefault(c => c.CellReference == "A3")) != "formatVersion" ||
-                    (Value(cells.FirstOrDefault(c => c.CellReference == "B3")) != Version && Value(cells.FirstOrDefault(c => c.CellReference == "B3")) != "1"))
+                    (Value(cells.FirstOrDefault(c => c.CellReference == "B3")) != Version && Value(cells.FirstOrDefault(c => c.CellReference == "B3")) != "1" && Value(cells.FirstOrDefault(c => c.CellReference == "B3")) != "2"))
                     messages.Add(new(ImportMessageKind.Error, "Meta", 3, "B", "", "不支持的格式版本；使用当前工具导出的模板。"));
             }
+            if (versionForRead(data) != "3" && schemas.Any(s => s.Name == "Talents")) schemas = BattleTableSchema.All.Select(s => s.Name == "CharacterGrowth" ? ContentConfigTableAdapter.ContentSchemas.Single(c => c.Name == "CharacterGrowth") : s).ToArray();
             bool legacy = data.Metadata.TryGetValue("formatVersion", out string version) && version == "1";
             bool hasGrowth = sheets.Any(s => GrowthConfigTables.IsSheet(s.Name));
             if (legacy && !hasGrowth) messages.Add(new(ImportMessageKind.Warning, "Growth", 0, "", "", "旧版工作簿无成长表，保留现有成长规则；导出新版后可配置。"));
@@ -121,6 +122,8 @@ namespace Battle.Editor.ConfigImport
             return data;
         }
 
+        private static string versionForRead(ConfigTableData data) => data.Metadata.TryGetValue("formatVersion", out var v) ? v : "";
+
         internal static string Letters(string reference) => new((reference ?? "").TakeWhile(char.IsLetter).ToArray());
         internal static string Column(int number)
         { string name = ""; for (; number > 0; number = (number - 1) / 26) name = (char)('A' + (number - 1) % 26) + name; return name; }
@@ -183,9 +186,9 @@ namespace Battle.Editor.ConfigImport
             var views = new SheetViews(new SheetView(new Pane { HorizontalSplit = 1, VerticalSplit = 2, TopLeftCell = "B3", ActivePane = PaneValues.BottomRight, State = PaneStateValues.Frozen })
                 { WorkbookViewId = 0, ShowGridLines = false });
             var cols = new Columns();
-            for (int i = 0; i < headers.Length; i++) cols.Append(new Column { Min = (uint)i + 1, Max = (uint)i + 1,
+            for (int i = 0; i < headers.Length; i++) cols.Append(new Column { Min = (uint)i + 1, Max = (uint)i + 1, Style = 0,
                 Width = name.StartsWith("Ref", StringComparison.Ordinal) ? (i == 3 ? 100 : i == 1 ? 38 : name == "RefCharacterGrowth" && i == 0 ? 44 : 25) : name == "Enums" ? (i == 2 ? 32 : 25) : prose ? (i == 0 ? 27 : 105) : headers[i] == "effectKey" ? 48 : headers[i] == "growthId" ? 44 : Math.Max(19, Math.Min(38, headers[i].Length + 7)), CustomWidth = true });
-            part.Worksheet = new Worksheet(views, new SheetFormatProperties { DefaultRowHeight = 22 }, cols, data);
+            part.Worksheet = new Worksheet(views, new SheetFormatProperties { DefaultRowHeight = 24 }, cols, data);
             void Row(object[] values, uint index, uint style, double height)
             {
                 var row = new Row { RowIndex = index, Height = height, CustomHeight = true };
@@ -242,7 +245,7 @@ namespace Battle.Editor.ConfigImport
                 ["Ally"]="我方角色", ["Enemy"]="敌人", ["Normal"]="普通技能列表", ["TalentAction"]="天赋行动",
                 ["None"]="无天赋", ["Aegis"]="岩壁守卫天赋", ["Verdant"]="春风医者天赋", ["VoltHunt"]="雷鸣猎手天赋", ["FrostNova"]="寒星术士天赋", ["UmbralHex"]="暮影诅咒师天赋", ["AstralChord"]="星弦指挥家天赋",
                 ["Fire"]="火", ["Ice"]="冰", ["Lightning"]="雷", ["Wind"]="风", ["Quantum"]="量子", ["Imaginary"]="虚数", ["Physical"]="物理",
-                ["Preservation"]="存护", ["Abundance"]="丰饶", ["Hunt"]="巡猎", ["Erudition"]="智识", ["Nihility"]="虚无", ["Harmony"]="同谐",
+                ["Preservation"]="存护", ["Abundance"]="丰饶", ["Hunt"]="巡猎", ["Erudition"]="智识", ["Nihility"]="虚无", ["Harmony"]="同谐", ["Destruction"]="毁灭",
                 ["Basic"]="普通攻击", ["Skill"]="战技", ["Ultimate"]="终结技", ["OurSide"]="施法者一方", ["OtherSide"]="施法者对面",
                 ["Single"]="单体", ["Spread"]="扩散", ["AoE"]="全体", ["Self"]="自身", ["ActiveSkill"]="主动技能", ["Talent"]="天赋", ["Equipment"]="装备",
                 ["Damage"]="伤害", ["Heal"]="治疗", ["AddShield"]="添加护盾", ["ApplyBuff"]="施加Buff", ["GainEnergy"]="回复能量", ["AdvanceAction"]="行动提前",

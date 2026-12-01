@@ -21,6 +21,9 @@ namespace Battle.Editor.ConfigImport
         internal readonly List<Object> Watched = new();
         internal UnitCatalog Catalog;
         internal readonly Dictionary<string, CharacterGrowthConfig> Growths = new(StringComparer.Ordinal);
+        internal readonly Dictionary<string, Battle.Logic.BattleTalentConfig> Talents = new(StringComparer.Ordinal);
+        internal readonly Dictionary<string, Game.Inventory.ItemConfig> Materials = new(StringComparer.Ordinal);
+        internal Game.Inventory.ItemCatalog Items;
         public ConfigAssetIndex(string scope, List<ImportMessage> messages)
         {
             Scope = scope.Replace('\\', '/').TrimEnd('/');
@@ -55,6 +58,22 @@ namespace Battle.Editor.ConfigImport
             foreach (var a in Find<BuffConfig>())
             { Watched.Add(a); if (a.id <= 0 || Buffs.ContainsKey(a.id)) Error(a.name, "Buff ID非正或重复：" + a.id + "；" + AssetDatabase.GetAssetPath(a) + (Buffs.TryGetValue(a.id, out var other) ? " 与 " + AssetDatabase.GetAssetPath(other) : "")); else Buffs.Add(a.id, a); }
             GrowthConfigTables.Index(this, messages);
+            var itemCatalogs = Find<Game.Inventory.ItemCatalog>().ToArray();
+            if (itemCatalogs.Length == 1) Items = itemCatalogs[0];
+            if (itemCatalogs.Length > 1) Error("ItemCatalog", "范围内存在多个物品目录；请缩小范围。");
+            Watched.AddRange(itemCatalogs);
+            foreach (var item in Find<Game.Inventory.ItemConfig>())
+            {
+                Watched.Add(item);
+                if (string.IsNullOrWhiteSpace(item.id) || Materials.ContainsKey(item.id)) Error(item.name, "物品ID为空或重复：" + item.id);
+                else Materials.Add(item.id, item);
+            }
+            foreach (var item in Find<Battle.Logic.BattleTalentConfig>())
+            {
+                Watched.Add(item);
+                if (string.IsNullOrWhiteSpace(item.Id) || Talents.ContainsKey(item.Id)) Error(item.name, "天赋ID为空或重复：" + item.Id);
+                else Talents.Add(item.Id, item);
+            }
             Watched.Add(Game.Characters.CharacterGrowthTable.Shared);
             // Growth dependencies outside the import scope are still protected.
             Watched.AddRange(AssetDatabase.FindAssets("t:CharacterGrowthConfig", new[] { "Assets" }).Select(AssetDatabase.GUIDToAssetPath).Select(AssetDatabase.LoadAssetAtPath<CharacterGrowthConfig>));

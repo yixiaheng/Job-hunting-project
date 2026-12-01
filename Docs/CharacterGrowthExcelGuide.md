@@ -1,5 +1,7 @@
 # 角色成长 Excel 配置说明
 
+> 2026-11-30：现使用 `战斗配置_内容登记.xlsx`（v3）。成长数值规则继续有效；旧角色枚举天赋参数已移出常规表格，材料可在Materials登记，技能效果key从Unity复制或RefSkillEffects查询。完整操作见 [新工作流指南](ContentAuthoringGuide.md)。
+
 更新日期：2026-11-27。三类配置现在全部接入同一个工作簿：基础属性 `UnitBaseStatsConfig`、全局成长 `CharacterGrowthTable`、角色养成 `CharacterGrowthConfig`。
 
 ## 1. 使用入口与中文文件名

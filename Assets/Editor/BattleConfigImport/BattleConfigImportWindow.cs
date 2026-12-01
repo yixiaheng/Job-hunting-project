@@ -19,16 +19,31 @@ namespace Battle.Editor.ConfigImport
         private string search = "", pending;
         private double nextRecoveryScan;
         private bool showLookup;
+        [SerializeField] private bool autoValidate;
+        private DateTime observedWrite;
+        private double nextAutoCheck;
         private string status = "选择工作簿后先校验与预览。所有表格管理字段：下次导入以Excel为准。";
         private static readonly string[] Filters = { "全部", "错误", "警告", "新增", "修改", "无变化" };
 
         [MenuItem("Tools/Battle/配置表工作台")]
         public static void Open() => GetWindow<BattleConfigImportWindow>("战斗配置表");
         private void OnEnable() { minSize = new Vector2(820, 560); nextRecoveryScan = 0; }
+        private void Update()
+        {
+            if (!autoValidate || EditorApplication.timeSinceStartup < nextAutoCheck || EditorApplication.isCompiling || EditorApplication.isUpdating || EditorApplication.isPlaying) return;
+            nextAutoCheck = EditorApplication.timeSinceStartup + 1;
+            if (!File.Exists(workbook)) return;
+            DateTime write = File.GetLastWriteTimeUtc(workbook);
+            if (write == observedWrite) return;
+            observedWrite = write;
+            Execute(() => { plan = ConfigImportService.Preview(workbook, scope); messages = plan.Messages; lookupIndex = plan.Index; status = "保存后已自动校验，尚未写入资产。"; });
+            Repaint();
+        }
         private void OnGUI()
         {
             EditorGUILayout.LabelField("战斗配置 Excel 工作台", EditorStyles.boldLabel);
-            EditorGUILayout.HelpBox("Excel → 校验与差异预览 → 原位更新SO。可保持Excel/WPS打开，但请先保存。基础属性、共享成长和角色养成规则可在表格配置；模型、头像和演出在Unity管理。修改ID视为新增。", MessageType.Info);
+            EditorGUILayout.HelpBox("Excel登记身份、名称、描述、成长和材料；Unity配置技能/天赋具体规则及美术。新ID自动创建空资产，重复导入只更新表格字段。旧表先另存为新版。", MessageType.Info);
+            autoValidate = EditorGUILayout.ToggleLeft("保存工作簿后自动校验（不自动应用）", autoValidate);
             EditorGUI.BeginChangeCheck();
             using (new EditorGUILayout.HorizontalScope())
             {
@@ -73,12 +88,18 @@ namespace Battle.Editor.ConfigImport
                 }
                 using (new EditorGUILayout.HorizontalScope())
                 {
+                    if (GUILayout.Button("旧表另存为新版"))
+                    {
+                        string output = EditorUtility.SaveFilePanel("保留未导入数据并升级", Path.GetDirectoryName(Path.GetFullPath(workbook)), "战斗配置_内容登记", "xlsx");
+                        if (!string.IsNullOrEmpty(output)) Execute(() => { messages = ContentWorkbookUpgrade.Upgrade(workbook, output, scope); plan = null; if (!messages.Any(m => m.Kind == ImportMessageKind.Error)) { workbook = output; status = "新版已生成；旧表保留。请校验，Unity行为不会被旧表覆盖。"; } });
+                    }
                     if (GUILayout.Button("刷新工作簿引用辅助表"))
                     {
                         if (EditorUtility.DisplayDialog("刷新引用辅助表", "保存并关闭Excel/WPS中的该工作簿后操作。仅更新RefUnits/RefSkills/RefBuffs及关联下拉，保留业务单元格与额外计算表；旧文件自动备份。", "刷新", "取消"))
                             Execute(() => { messages = ConfigWorkbookReferences.Refresh(workbook, scope); plan = null; status = messages.Any(m => m.Kind == ImportMessageKind.Error) ? "刷新失败，请检查错误。" : "引用辅助表已刷新，包含工作簿中新增的配置。"; });
                     }
                     if (GUILayout.Button("配置模板与批量复制")) ConfigBatchAuthoringWindow.Open(workbook, scope);
+                    if (GUILayout.Button("检查选中角色")) BattleContentChecks.Selected();
                     if (GUILayout.Button("导入历史"))
                     { Directory.CreateDirectory(ConfigImportService.BackupRoot + "/History"); EditorUtility.RevealInFinder(Path.GetFullPath(ConfigImportService.BackupRoot + "/History")); }
                 }
@@ -98,7 +119,7 @@ namespace Battle.Editor.ConfigImport
                         else if (EditorUtility.DisplayDialog("恢复备份", "将恢复该次导入修改过的资产并删除该次新建资产。此后对这些资产的修改也会被覆盖。\n" + folder, "恢复", "取消"))
                             Execute(() => { ConfigImportService.Restore(folder); plan = null; status = "已恢复：" + folder; });
                     }
-                if (GUILayout.Button("使用文档")) EditorUtility.RevealInFinder(Path.GetFullPath("Docs/BattleConfigExcelGuide.md"));
+                if (GUILayout.Button("使用文档")) EditorUtility.RevealInFinder(Path.GetFullPath("Docs/ContentAuthoringGuide.md"));
             }
             EditorGUILayout.HelpBox(status, MessageType.None);
             if (plan != null && plan.Metadata.Count > 0)
@@ -150,6 +171,9 @@ namespace Battle.Editor.ConfigImport
             var entries = lookupIndex.Units.Select(p => (Id: "Units/" + p.Key, Name: p.Value.displayName, Asset: (UnityEngine.Object)p.Value))
                 .Concat(lookupIndex.Skills.Select(p => (Id: "Skills/" + p.Key, Name: p.Value.Name, Asset: (UnityEngine.Object)p.Value)))
                 .Concat(lookupIndex.Buffs.Select(p => (Id: "Buffs/" + p.Key, Name: p.Value.Name, Asset: (UnityEngine.Object)p.Value)));
+            entries = entries.Concat(lookupIndex.Talents.Select(p => (Id: "Talents/" + p.Key, Name: p.Value.DisplayName, Asset: (UnityEngine.Object)p.Value)))
+                .Concat(lookupIndex.Materials.Where(p => p.Value.category == Game.Inventory.ItemCategory.Material).Select(p => (Id: "Materials/" + p.Key, Name: p.Value.displayName, Asset: (UnityEngine.Object)p.Value)))
+                .Concat(lookupIndex.Growths.Select(p => (Id: "Growth/" + p.Key, Name: p.Value.name, Asset: (UnityEngine.Object)p.Value)));
             foreach (var e in entries.Where(e => Matches(e.Id + " " + e.Name + " " + AssetDatabase.GetAssetPath(e.Asset))).Take(100))
                 using (new EditorGUILayout.HorizontalScope())
                 {

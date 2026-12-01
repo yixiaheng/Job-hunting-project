@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3acc58f74992fb7498d78c3ba916b5c7, type: 3}
+  m_Name: Takahashi_Akira_Electric_Guitar_7efce226
+  m_EditorClassIdentifier: Assembly-CSharp::UnitConfig
+  id: Takahashi Akira_Electric Guitar
+  displayName: "\u9AD8\u5D0E\u660E\u826F"
+  icon: {fileID: -8168930413231996933, guid: 6c9fd7be8ba48ef43acccdcc9b48a733, type: 3}
+  growth: {fileID: 11400000, guid: 0b670aa82dc68f24a921b2857f6695d5, type: 2}
+  element: 2
+  path: 4
+  baseStats: {fileID: 7559991777059185172}
+  prefab: {fileID: 1698604062826474704, guid: 78c2180a99c2c454495a228dc75fbdc0, type: 3}
+  skills:
+  - {fileID: 11400000, guid: b7c9d793b59880b4295721f063a26730, type: 2}
+  - {fileID: 11400000, guid: 210ea4acce02a404da08e8238b78a060, type: 2}
+  - {fileID: 11400000, guid: 7ce68731930ddb5438d60d6571e5e978, type: 2}
+  talentAction: {fileID: 0}
+  talents: []
+  usesTalentAssets: 1
+--- !u!114 &7559991777059185172
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 79a96e929419ec4409727489cf8030ab, type: 3}
+  m_Name: BaseStats
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Characters.UnitBaseStatsConfig
+  health: 155
+  attack: 65
+  defence: 26
+  speed: 110
+  startEnergy: 0
+  maxEnergy: 100
+  offensiveStats:
+    critRate: 0.05
+    critDamage: 0.5
+    breakEffect: 0
+    breakEfficiencyBonus: 0
+    elementalDamage:
+      physical: 0
+      fire: 0
+      ice: 0
+      lightning: 0
+      wind: 0
+      quantum: 0
+      imaginary: 0

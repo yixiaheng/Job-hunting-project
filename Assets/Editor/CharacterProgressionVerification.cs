@@ -11,6 +11,7 @@ using Object = UnityEngine.Object;
 
 public static class CharacterProgressionVerification
 {
+    internal static PlayerRuntimeConfig RuntimeForVerification;
     private sealed class MemoryStore : IPlayerProfileStore
     {
         public bool Fail;
@@ -41,7 +42,7 @@ public static class CharacterProgressionVerification
     {
         count = 0;
         results.Clear();
-        var runtime = AssetDatabase.LoadAssetAtPath<PlayerRuntimeConfig>("Assets/Resources/Bootstrap/PlayerRuntimeConfig.asset");
+        var runtime = RuntimeForVerification != null ? RuntimeForVerification : AssetDatabase.LoadAssetAtPath<PlayerRuntimeConfig>("Assets/Resources/Bootstrap/PlayerRuntimeConfig.asset");
         Check(runtime != null && runtime.units.Units.Count == 6, "six owned character configurations");
         var inventory = new InventoryService(runtime.items, false);
         foreach (var item in runtime.items.items.Where(i => i != null))
