@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -241,7 +241,7 @@ namespace Game.EditorTools
             using (var doc = SpreadsheetDocument.Open(candidate, true))
             {
                 var book = doc.WorkbookPart;
-                var sheet = book.Workbook.Sheets.Elements<Sheet>().Single(s => s.Name == "Units");
+                var sheet = book.Workbook.Sheets.Elements<Sheet>().Single(s => ConfigSheetNames.Matches(s.Name, "Units"));
                 var ws = ((WorksheetPart)book.GetPartById(sheet.Id)).Worksheet; var rows = ws.GetFirstChild<SheetData>();
                 var headers = rows.Elements<Row>().Single(r => r.RowIndex == 1).Elements<Cell>().ToDictionary(c => CellText(book, c), c => ConfigWorkbook.Letters(c.CellReference));
                 var row = rows.Elements<Row>().Single(r => r.RowIndex >= 3 && CellText(book, r.Elements<Cell>().FirstOrDefault(c => ConfigWorkbook.Letters(c.CellReference) == headers["unitId"])) == unit.id);
@@ -284,7 +284,7 @@ namespace Game.EditorTools
             using var doc = SpreadsheetDocument.Open(path, true); var book = doc.WorkbookPart;
             foreach (var table in batch.Tables.Where(p => p.Value.Count > 0))
             {
-                var sheet = book.Workbook.Sheets.Elements<Sheet>().Single(s => s.Name == table.Key);
+                var sheet = book.Workbook.Sheets.Elements<Sheet>().Single(s => ConfigSheetNames.Matches(s.Name, table.Key));
                 var part = (WorksheetPart)book.GetPartById(sheet.Id); var rows = part.Worksheet.GetFirstChild<SheetData>();
                 var header = rows.Elements<Row>().Single(r => r.RowIndex == 1).Elements<Cell>().ToDictionary(c => CellText(book, c), c => new string(c.CellReference.Value.TakeWhile(char.IsLetter).ToArray()));
                 uint n = rows.Elements<Row>().Select(r => r.RowIndex.Value).DefaultIfEmpty(2u).Max() + 1;
@@ -315,7 +315,7 @@ namespace Game.EditorTools
                 foreach (var validation in ws.Descendants<DataValidation>())
                     if (validation.Formula1?.Text.Contains("Preservation,") == true && !validation.Formula1.Text.Contains("Destruction"))
                         validation.Formula1.Text = "\"" + string.Join(",", Enum.GetNames(typeof(PathType))) + "\"";
-                if (sheet.Name == "Enums")
+                if (ConfigSheetNames.Matches(sheet.Name, "Enums"))
                 {
                     var data = ws.GetFirstChild<SheetData>(); uint n = data.Elements<Row>().Max(r => r.RowIndex.Value) + 1;
                     var row = new Row { RowIndex = n };

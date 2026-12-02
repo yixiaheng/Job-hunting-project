@@ -169,7 +169,7 @@ namespace Game.Characters
                     Text((progress.level >= unit.growth.talentUnlockLevel ? "天赋已解锁：" : "天赋将在60级解锁：") + TalentDescription(unit.growth.talent));
                     break;
                 case CharacterTab.Rank:
-                    Text("当前 " + progress.rank + " / 5 阶\n碎片：" + service.Inventory.GetQuantity(unit.growth.shardItem));
+                    Text("当前 " + progress.rank + " / 5 阶\n命之座：" + service.Inventory.GetQuantity(unit.growth.shardItem) + "（每阶消耗1个）");
                     Text("一阶：主要属性 +" + unit.growth.rankPrimaryFirst.ToString("P0") + "\n二阶：战技强化\n三阶：生命 +" + unit.growth.rankHealth.ToString("P0") + "\n四阶：终结技强化\n五阶：主要属性与普攻强化");
                     Action("预览升阶", () => Confirm(new CharacterRequest { operation = CharacterOperation.Rank, unitId = unitId }));
                     break;

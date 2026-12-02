@@ -198,7 +198,7 @@ namespace Battle.Editor.ConfigImport
                 data.MutableRows("UnitSkills").Remove(duplicateTalent);
                 Write(); using (var doc = SpreadsheetDocument.Open(workbook, true)) { Sheet(doc, "Units").InsertAfter(new MergeCells(new MergeCell { Reference = "A3:B3" }), Sheet(doc, "Units").GetFirstChild<SheetData>()); doc.Save(); }
                 Check(!ConfigImportService.Preview(workbook, root, adapter).IsValid, "merged business cells rejected");
-                Write(); using (var doc = SpreadsheetDocument.Open(workbook, true)) { var s = doc.WorkbookPart.Workbook.Sheets.Elements<Sheet>().First(s => s.Name == "UnitSkills"); doc.WorkbookPart.DeletePart(s.Id); s.Remove(); doc.Save(); }
+                Write(); using (var doc = SpreadsheetDocument.Open(workbook, true)) { var s = doc.WorkbookPart.Workbook.Sheets.Elements<Sheet>().First(s => ConfigSheetNames.Matches(s.Name, "UnitSkills")); doc.WorkbookPart.DeletePart(s.Id); s.Remove(); doc.Save(); }
                 Check(!ConfigImportService.Preview(workbook, root, adapter).IsValid, "missing required sheet is not an empty list");
                 data.Rows("SkillEffects")[0].Values["effectKey"] = "renamed.hit"; Write();
                 Check(ConfigImportService.Preview(workbook, root, adapter).Messages.Any(m => m.Kind == ImportMessageKind.Error && m.Sheet == "SkillEffectGrowth"), "renamed effect key blocks dangling growth references");
@@ -288,7 +288,7 @@ namespace Battle.Editor.ConfigImport
             }
             Debug.Log("Battle Config Excel verification passed: " + checks.Count);
         }
-        private static Worksheet Sheet(SpreadsheetDocument doc, string name) => ((WorksheetPart)doc.WorkbookPart.GetPartById(doc.WorkbookPart.Workbook.Sheets.Elements<Sheet>().Single(s => s.Name == name).Id)).Worksheet;
+        private static Worksheet Sheet(SpreadsheetDocument doc, string name) => ((WorksheetPart)doc.WorkbookPart.GetPartById(doc.WorkbookPart.Workbook.Sheets.Elements<Sheet>().Single(s => ConfigSheetNames.Matches(s.Name, name)).Id)).Worksheet;
         private static void VerifyAuthoring(string root, BattleConfigTableAdapter adapter, string workbook, UnitConfig unit, SkillConfig skill)
         {
             var m = new List<ImportMessage>(); var index = new ConfigAssetIndex(root, m);

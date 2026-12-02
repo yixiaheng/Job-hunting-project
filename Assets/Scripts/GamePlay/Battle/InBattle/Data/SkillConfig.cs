@@ -1,11 +1,14 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 
 [CreateAssetMenu(menuName = "Battle/SkillConfig")]
 public class SkillConfig : ScriptableObject
 {
+    [Header("id序号")]
     public int id;
+    [Header("Skill名字")]
     public string  Name;
+    [Header("技能描述,来自于excel表格,策划描述")]
     [SerializeField, TextArea(3, 8)] private string designDescription;
     [SerializeField] private bool authoringDraft;
     public string DesignDescription => designDescription;

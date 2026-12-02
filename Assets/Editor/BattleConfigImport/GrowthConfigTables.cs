@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -23,7 +23,7 @@ namespace Battle.Editor.ConfigImport
                 F("startMultiplier", "阶段起始三围系数；首次为1"), F("endMultiplier", "阶段结束三围系数；不是额外增量")),
             new("CharacterGrowth", S("growthId", "养成配置稳定ID；修改视为新增；允许多个单位引用"),
                 I("experienceBase", "升级经验常数", "experienceBase"), I("experiencePerLevel", "每级经验增量；下一级需求=常数+增量×当前等级", "experiencePerLevel"),
-                I("talentUnlockLevel", "现有天赋解锁等级", "talentUnlockLevel", 1), I("duplicateShards", "重复角色获得碎片数量", "duplicateShards"),
+                I("talentUnlockLevel", "现有天赋解锁等级", "talentUnlockLevel", 1), I("duplicateShards", "重复角色获得命之座数量；固定1", "duplicateShards"),
                 S("characterExperience", "角色经验道具ID", "characterExperience"), S("characterAscension", "角色突破材料ID", "characterAscension"),
                 S("skillMaterial", "技能升级材料ID", "skillMaterial"), I("skillCostPerLevel", "每级技能消耗系数", "skillCostPerLevel"),
                 F("skillGrowth", "保留旧生成器默认成长值；实际按SkillEffectGrowth读取", "skillGrowth"),
@@ -31,14 +31,14 @@ namespace Battle.Editor.ConfigImport
                 F("rankPrimaryLast", "五阶主属性加成", "rankPrimaryLast"), F("rankBasic", "旧普攻成长生成参数", "rankBasic"),
                 F("rankSkill", "旧战技成长生成参数", "rankSkill"), F("rankUltimate", "旧终结技成长生成参数", "rankUltimate"),
                 new TableColumn("primaryStat", "升阶主属性；限Health/Attack/Defence/Speed；代码见Enums", typeof(StatType), "primaryStat"),
-                S("shardItem", "升阶碎片道具ID；未接入时可空并提示", "shardItem", true),
+                S("shardItem", "角色专属命之座道具ID；保留旧字段名兼容引用", "shardItem", true),
                 new TableColumn("talent", "现有天赋类型；本次不重写天赋系统；代码见Enums", typeof(CharacterTalent), "talent"),
                 F("talentValue", "现有天赋主参数", "talentValue"), F("talentSecondary", "现有天赋副参数", "talentSecondary"),
                 I("talentEnergy", "现有天赋能量参数", "talentEnergy"), I("talentDuration", "现有天赋持续回合", "talentDuration")),
             new("CharacterGrowthStages", S("growthId", "主体必须在CharacterGrowth出现"), I("stage", "0—6连续；七行完整定义"),
                 I("skillCap", "该突破阶段技能等级上限；不递减", min: 1), I("ascensionCost", "从本阶段突破到下一阶段的材料数量；最终阶段必须为0")),
             new("CharacterRanks", S("growthId", "主体必须在CharacterGrowth出现"), I("rank", "升到第几阶；当前规则为1—5完整定义", min: 1),
-                I("shardCost", "此次升阶消耗碎片数量")),
+                I("shardCost", "此次升阶消耗命之座数量；固定1")),
             new("SkillEffectGrowth", S("growthId", "主体必须在CharacterGrowth出现"), S("effectKey", "匹配技能效果key；同养成配置内唯一", "effectKey"),
                 I("order", "列表顺序；从0连续，移动行不改变列表顺序"), F("perSkillLevel", "每升一级技能增加倍率；0.1=10%", "perSkillLevel"),
                 I("requiredRank", "达到此升阶等级时增加rankBonus；0表示无门槛", "requiredRank"), F("rankBonus", "达到门槛后的额外倍率", "rankBonus"))
@@ -149,6 +149,8 @@ namespace Battle.Editor.ConfigImport
                     if (i > 0 && gs[i].Get<int>("skillCap") < gs[i-1].Get<int>("skillCap")) Error(gs[i], "skillCap", "技能上限不可随突破降低。");
                     if (i == 6 && gs[i].Get<int>("ascensionCost") != 0) Error(gs[i], "ascensionCost", "最终阶段不再突破，消耗必须为0。");
                 }
+                if (parent.Get<int>("duplicateShards") != 1) Error(parent, "duplicateShards", "重复角色必须产出1个命之座。");
+                foreach (var rank in ranks) if (rank.Get<int>("shardCost") != 1) Error(rank, "shardCost", "每阶必须消耗1个命之座。");
                 if (ranks.Length != 5) Error(parent, "growthId", "当前升阶规则要求CharacterRanks完整提供1—5阶。");
                 for (int i = 0; i < ranks.Length; i++) if (ranks[i].Get<int>("rank") != i + 1) Error(ranks[i], "rank", "阶数应从1连续且唯一。");
                 var keys = new HashSet<string>(StringComparer.Ordinal);
@@ -161,8 +163,8 @@ namespace Battle.Editor.ConfigImport
                 foreach (string field in new[] { "characterExperience", "characterAscension", "skillMaterial", "shardItem" })
                 {
                     string id = parent.Get<string>(field);
-                    if (id.Length == 0) Warn(parent, field, "尚未指定碎片道具，升阶前需补齐。");
-                    else if (!itemIds.Contains(id)) Error(parent, field, "找不到材料ID：" + id + "。请在本工作簿的 Materials 正式表登记相同的 itemId（可同批创建，无需先去Unity）；RefMaterials仅供查询，手动新增行不会导入。请同时检查ID拼写并保存Excel。");
+                    if (id.Length == 0) Warn(parent, field, "尚未指定角色对应的命之座道具，升阶前需补齐。");
+                    else if (!itemIds.Contains(id)) Error(parent, field, "找不到材料ID：" + id + "。请在本工作簿的“材料配置”正式表登记相同的 itemId（可同批创建，无需先去Unity）；“查询材料”仅供查询，手动新增行不会导入。请同时检查ID拼写并保存Excel。");
                 }
                 if ((long)parent.Get<int>("experienceBase") + (long)parent.Get<int>("experiencePerLevel") * 80 > int.MaxValue
                     || parent.Get<int>("experienceBase") + (long)parent.Get<int>("experiencePerLevel") <= 0)

@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: shard_Verdant
   m_EditorClassIdentifier: Assembly-CSharp::Game.Inventory.ItemConfig
   id: shard_Verdant
-  displayName: "\u6625\u98CE\u533B\u8005\u788E\u7247"
+  displayName: "\u6625\u98CE\u533B\u8005\u547D\u4E4B\u5EA7"
   icon: {fileID: 0}
-  description: "\u7528\u4E8E\u6625\u98CE\u533B\u8005\u5347\u9636\uFF1B\u91CD\u590D\u83B7\u5F97\u8BE5\u89D2\u8272\u8F6C\u6362\u4E3A10\u679A\u788E\u7247\u3002"
+  description: "\u7528\u4E8E\u6625\u98CE\u533B\u8005\u5347\u9636\uFF0C\u6BCF\u9636\u6D88\u80171\u4E2A\uFF1B\u91CD\u590D\u83B7\u5F97\u89D2\u8272\u65F6\u4EA7\u51FA1\u4E2A\u3002"
   category: 0
   rarity: 1
   useKind: 0

@@ -28,7 +28,7 @@ namespace Battle.Editor.ConfigImport
                 if (cell.DataType?.Value == CellValues.Boolean) return raw == "1" ? "TRUE" : "FALSE";
                 return raw;
             }
-            var meta = sheets.FirstOrDefault(s => s.Name == "Meta");
+            var meta = sheets.FirstOrDefault(s => ConfigSheetNames.Matches(s.Name, "Meta"));
             if (meta == null) messages.Add(new(ImportMessageKind.Error, "Meta", 0, "", "", "缺少格式版本表；请重新导出模板。"));
             else
             {
@@ -44,12 +44,12 @@ namespace Battle.Editor.ConfigImport
             }
             if (versionForRead(data) != "3" && schemas.Any(s => s.Name == "Talents")) schemas = BattleTableSchema.All.Select(s => s.Name == "CharacterGrowth" ? ContentConfigTableAdapter.ContentSchemas.Single(c => c.Name == "CharacterGrowth") : s).ToArray();
             bool legacy = data.Metadata.TryGetValue("formatVersion", out string version) && version == "1";
-            bool hasGrowth = sheets.Any(s => GrowthConfigTables.IsSheet(s.Name));
+            bool hasGrowth = sheets.Any(s => GrowthConfigTables.IsSheet(ConfigSheetNames.Key(s.Name)));
             if (legacy && !hasGrowth) messages.Add(new(ImportMessageKind.Warning, "Growth", 0, "", "", "旧版工作簿无成长表，保留现有成长规则；导出新版后可配置。"));
             foreach (var schema in schemas)
             {
                 if (legacy && !hasGrowth && GrowthConfigTables.IsSheet(schema.Name)) continue;
-                var matches = sheets.Where(s => s.Name == schema.Name).ToArray();
+                var matches = sheets.Where(s => ConfigSheetNames.Matches(s.Name, schema.Name)).ToArray();
                 if (matches.Length != 1)
                 { messages.Add(new(ImportMessageKind.Error, schema.Name, 0, "", "", "必需表缺失或重复；缺表不能解释为清空。")); continue; }
                 var ws = ((WorksheetPart)book.GetPartById(matches[0].Id)).Worksheet;
@@ -223,7 +223,7 @@ namespace Battle.Editor.ConfigImport
                 if (validations.Count > 0) part.Worksheet.Append(validations);
             }
             part.Worksheet.Save();
-            book.Workbook.Sheets.Append(new Sheet { Name = name, Id = book.GetIdOfPart(part), SheetId = book.Workbook.Sheets.Elements<Sheet>().Select(s => s.SheetId.Value).DefaultIfEmpty(0u).Max() + 1 });
+            book.Workbook.Sheets.Append(new Sheet { Name = ConfigSheetNames.Display(name), Id = book.GetIdOfPart(part), SheetId = book.Workbook.Sheets.Elements<Sheet>().Select(s => s.SheetId.Value).DefaultIfEmpty(0u).Max() + 1 });
         }
 
         private static Stylesheet Styles() => new(

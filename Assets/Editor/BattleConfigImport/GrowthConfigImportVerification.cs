@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -55,7 +55,7 @@ namespace Battle.Editor.ConfigImport
                 var parent = data.Rows("CharacterGrowth").Single();
                 parent.Values["experienceBase"] = 120;
                 data.Rows("CharacterGrowthStages")[1].Values["ascensionCost"] = 9;
-                data.Rows("CharacterRanks")[0].Values["shardCost"] = 15;
+                data.Rows("CharacterRanks")[0].Values["shardCost"] = 1;
                 data.Rows("SkillEffectGrowth")[0].Values["perSkillLevel"] = .25f;
                 data.Rows("GrowthStages")[6].Values["endMultiplier"] = 7.55f;
                 Write(); string pure = EditorJsonUtility.ToJson(growth), pureCurve = EditorJsonUtility.ToJson(curve);
@@ -63,7 +63,7 @@ namespace Battle.Editor.ConfigImport
                 Check(plan.IsValid && plan.Updates.Count == 2 && plan.Messages.Any(m => m.Detail.Contains("experienceBase:")), "field and child differences include shared and per-character assets");
                 Check(pure == EditorJsonUtility.ToJson(growth) && pureCurve == EditorJsonUtility.ToJson(curve), "preview does not mutate growth or curve");
                 Apply();
-                Check(growth.experienceBase == 120 && growth.ascensionCosts[1] == 9 && growth.shardCosts[0] == 15
+                Check(growth.experienceBase == 120 && growth.ascensionCosts[1] == 9 && growth.shardCosts[0] == 1
                     && growth.effectGrowth[0].perSkillLevel == .25f && Mathf.Approximately(curve.Evaluate(80,6),7.55f), "all growth tables update their intended runtime data");
                 Check(AssetDatabase.AssetPathToGUID(growthPath) == guid && unit.growth == growth && AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(unit)) == unitGuid, "growth and owner GUID/references retained");
                 Check(Preview().Updates.Count == 0, "second identical import is a no-op");
@@ -110,7 +110,7 @@ namespace Battle.Editor.ConfigImport
                 File.Copy(workbook, legacy, true);
                 using (var doc = SpreadsheetDocument.Open(legacy, true))
                 {
-                    var sheet = doc.WorkbookPart.Workbook.Sheets.Elements<Sheet>().Single(s => s.Name == "CharacterRanks");
+                    var sheet = doc.WorkbookPart.Workbook.Sheets.Elements<Sheet>().Single(s => ConfigSheetNames.Matches(s.Name, "CharacterRanks"));
                     doc.WorkbookPart.DeletePart(sheet.Id); sheet.Remove(); doc.Save();
                 }
                 Check(!ConfigImportService.Preview(legacy, root, adapter).IsValid, "v2 missing growth sheet rejected");
@@ -118,11 +118,11 @@ namespace Battle.Editor.ConfigImport
                 using (var doc = SpreadsheetDocument.Open(legacy, true))
                 {
                     var book = doc.WorkbookPart;
-                    foreach (var sheet in book.Workbook.Sheets.Elements<Sheet>().Where(s => GrowthConfigTables.IsSheet(s.Name)).ToArray()) { book.DeletePart(sheet.Id); sheet.Remove(); }
-                    var meta = book.Workbook.Sheets.Elements<Sheet>().Single(s => s.Name == "Meta");
+                    foreach (var sheet in book.Workbook.Sheets.Elements<Sheet>().Where(s => GrowthConfigTables.IsSheet(ConfigSheetNames.Key(s.Name))).ToArray()) { book.DeletePart(sheet.Id); sheet.Remove(); }
+                    var meta = book.Workbook.Sheets.Elements<Sheet>().Single(s => ConfigSheetNames.Matches(s.Name, "Meta"));
                     var cell = ((WorksheetPart)book.GetPartById(meta.Id)).Worksheet.Descendants<Cell>().Single(c => c.CellReference == "B3");
                     cell.RemoveAllChildren(); cell.DataType = CellValues.InlineString; cell.InlineString = new InlineString(new Text("1"));
-                    var units = book.Workbook.Sheets.Elements<Sheet>().Single(s => s.Name == "Units");
+                    var units = book.Workbook.Sheets.Elements<Sheet>().Single(s => ConfigSheetNames.Matches(s.Name, "Units"));
                     var ws = ((WorksheetPart)book.GetPartById(units.Id)).Worksheet;
                     string col = ConfigWorkbook.Letters(ws.Descendants<Row>().First().Elements<Cell>().Single(c => ConfigWorkbookReferences.CellText(book,c) == "growthId").CellReference);
                     foreach (var c in ws.Descendants<Cell>().Where(c => ConfigWorkbook.Letters(c.CellReference) == col).ToArray()) c.Remove();

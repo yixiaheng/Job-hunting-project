@@ -126,9 +126,9 @@ namespace Game.Characters
                         }
                         else
                         {
-                            success = stage.TryAdd(config.growth.shardItem, config.growth.duplicateShards, out reason);
+                            success = stage.TryAdd(config.growth.shardItem, 1, out reason);
                             result.Message = reason;
-                            result.Description = "重复角色转换为专属碎片";
+                            result.Description = "重复获得角色，获得1个对应命之座";
                         }
 
                         break;
@@ -382,7 +382,7 @@ namespace Game.Characters
                 return false;
             }
 
-            if (!Consume(preview, stage, growth.shardItem, growth.shardCosts[progress.rank]))
+            if (!Consume(preview, stage, growth.shardItem, 1))
                 return false;
             progress.rank++;
             preview.Description = "角色升至 " + progress.rank + " 阶";

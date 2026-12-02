@@ -12,13 +12,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 90e7bb14081124f469a573e7119079a1, type: 3}
   m_Name: Growth_AstralChord
   m_EditorClassIdentifier: Assembly-CSharp::Game.Characters.CharacterGrowthConfig
+  configId: d4c359b65c817da4395cc2d3fdd14cbe
   skillCaps: 02000000030000000300000004000000040000000600000007000000
   ascensionCosts: 02000000020000000400000004000000080000000c000000
-  shardCosts: 0a00000014000000280000003c00000064000000
+  shardCosts: 0100000001000000010000000100000001000000
   experienceBase: 100
   experiencePerLevel: 20
   talentUnlockLevel: 60
-  duplicateShards: 10
+  duplicateShards: 1
   characterExperience: character_exp
   characterAscension: character_ascension
   skillMaterial: skill_manual

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -76,17 +76,17 @@ namespace Battle.Editor.ConfigImport
                     values[row.Id] = new object[] { row.Values[idField], label, "Workbook", old != null ? old[3] : "待导入创建" };
                 }
                 if (table == "Buffs") values["0"] = new object[] { 0, "无Buff引用", "保留值", "" };
-                var sheet = book.Workbook.Sheets.Elements<Sheet>().FirstOrDefault(s => s.Name == helper);
+                var sheet = book.Workbook.Sheets.Elements<Sheet>().FirstOrDefault(s => ConfigSheetNames.Matches(s.Name, helper));
                 if (sheet != null) { book.DeletePart(sheet.Id); sheet.Remove(); }
                 ConfigWorkbook.AddSheet(book, helper, new[] { "id", "name", "source", "assetPath" },
                     new[] { "实际填写的ID", "名称仅供查询，不参与匹配", "工作簿新配置优先", "Unity资源路径；此表仅辅助" },
                     values.OrderBy(v => v.Key, StringComparer.Ordinal).Select(v => v.Value), null, false);
                 foreach (var n in names.Elements<DefinedName>().Where(n => n.Name == rangeName).ToArray()) n.Remove();
-                names.Append(new DefinedName { Name = rangeName, Text = "'" + helper + "'!$A$3:$A$" + Math.Max(3, values.Count + 2) });
+                names.Append(new DefinedName { Name = rangeName, Text = "'" + ConfigSheetNames.Display(helper) + "'!$A$3:$A$" + Math.Max(3, values.Count + 2) });
             }
             foreach (var schema in ConfigImportService.Adapter.Schemas.Where(s => s.Name == "SkillEffects" || s.Name == "UnitSkills" || s.Name == "Units" || s.Name == "CharacterGrowthStages" || s.Name == "CharacterRanks" || s.Name == "SkillEffectGrowth" || s.Name == "UnitTalents" || s.Name == "CharacterGrowth"))
             {
-                var sheet = book.Workbook.Sheets.Elements<Sheet>().FirstOrDefault(s => s.Name == schema.Name);
+                var sheet = book.Workbook.Sheets.Elements<Sheet>().FirstOrDefault(s => ConfigSheetNames.Matches(s.Name, schema.Name));
                 if (sheet == null) continue;
                 var ws = ((WorksheetPart)book.GetPartById(sheet.Id)).Worksheet;
                 var validations = ws.GetFirstChild<DataValidations>();
@@ -106,14 +106,14 @@ namespace Battle.Editor.ConfigImport
                 }
                 validations.Count = (uint)validations.ChildElements.Count; ws.Save();
             }
-            var effectsSheet = book.Workbook.Sheets.Elements<Sheet>().FirstOrDefault(s => s.Name == "RefSkillEffects");
+            var effectsSheet = book.Workbook.Sheets.Elements<Sheet>().FirstOrDefault(s => ConfigSheetNames.Matches(s.Name, "RefSkillEffects"));
             if (effectsSheet != null) { book.DeletePart(effectsSheet.Id); effectsSheet.Remove(); }
             var effectRows = index == null ? Enumerable.Empty<object[]>() : index.Skills.Values.OrderBy(s => s.id)
                 .SelectMany(s => (s.effectConfigs ?? new()).Where(e => e != null && !string.IsNullOrWhiteSpace(e.key))
                     .Select(e => new object[] { e.key, s.id, s.Name + " · " + e.effectType, AssetDatabase.GetAssetPath(s) }));
             ConfigWorkbook.AddSheet(book, "RefSkillEffects", new[] { "effectKey", "skillId", "name", "assetPath" },
                 new[] { "Unity中已配置的稳定效果key", "所属技能ID", "名称和效果仅供查询", "只读参考；成长表引用effectKey" }, effectRows, null, false);
-            var metaSheet = book.Workbook.Sheets.Elements<Sheet>().FirstOrDefault(s => s.Name == "Meta");
+            var metaSheet = book.Workbook.Sheets.Elements<Sheet>().FirstOrDefault(s => ConfigSheetNames.Matches(s.Name, "Meta"));
             if (metaSheet != null)
             {
                 var ws = ((WorksheetPart)book.GetPartById(metaSheet.Id)).Worksheet;

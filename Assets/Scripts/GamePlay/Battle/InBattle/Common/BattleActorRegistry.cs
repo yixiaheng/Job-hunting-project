@@ -34,9 +34,8 @@ public sealed class BattleActorRegistry : IBattleActorLookup
             error = $"单位 {unit.displayName} 已经绑定场景模型。";
             return false;
         }
-        foreach (var skill in unit.skills)
-            if (skill == null || skill.IsAuthoringDraft || skill.effectConfigs == null || skill.effectConfigs.Count == 0)
-            { error = config.displayName + " 的技能尚未完成：" + (skill != null ? skill.Name : "空引用") + "。请在Unity完善规则并取消草稿标记。"; return false; }
+        // Model spawning depends on the prefab and anchor. BattleFlow validates whether
+        // an authored skill may be used when an action is submitted.
         foreach (var binding in config.Talents)
             if (binding?.Talent != null && !binding.Talent.IsDraft)
                 try { binding.Talent.Validate(); }

@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: shard_Heinrich_Kunhardt_Blood_Red_Dual_B_20769d8e
   m_EditorClassIdentifier: Assembly-CSharp::Game.Inventory.ItemConfig
   id: shard_Heinrich Kunhardt_Blood Red Dual Blades
-  displayName: "\u6D77\u56E0\u91CC\u5E0C\xB7\u6606\u54C8\u7279\u788E\u7247"
+  displayName: "\u6D77\u56E0\u91CC\u5E0C\xB7\u6606\u54C8\u7279\u547D\u4E4B\u5EA7"
   icon: {fileID: 0}
-  description: "\u7528\u4E8E\u6D77\u56E0\u91CC\u5E0C\xB7\u6606\u54C8\u7279\u5347\u9636\uFF1B\u91CD\u590D\u83B7\u5F97\u8BE5\u89D2\u8272\u53EF\u8F6C\u6362\u4E3A\u788E\u7247\u3002"
+  description: "\u7528\u4E8E\u6D77\u56E0\u91CC\u5E0C\xB7\u6606\u54C8\u7279\u5347\u9636\uFF0C\u6BCF\u9636\u6D88\u80171\u4E2A\uFF1B\u91CD\u590D\u83B7\u5F97\u89D2\u8272\u65F6\u4EA7\u51FA1\u4E2A\u3002"
   category: 0
   rarity: 1
   useKind: 0

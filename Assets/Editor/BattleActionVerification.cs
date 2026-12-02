@@ -30,6 +30,7 @@ public static class BattleActionVerification
         try { command = File.ReadAllText(Request).Trim(); }
         catch (IOException) { return; }
         File.Delete(Request);
+        if (command == "spawn") { try { RunSpawnChecks(); } catch (Exception error) { Debug.LogException(error); } return; }
         if (command != "test") { Debug.LogError("Unknown battle verification command: " + command); return; }
         try { Run(); }
         catch (Exception error) { Debug.LogException(error); }
@@ -63,7 +64,29 @@ public static class BattleActionVerification
         catch (Exception error) { WriteReport(error.ToString()); throw; }
     }
 
-    private static void WriteReport(string error) => File.WriteAllText(Folder + "/results.json",
+    [MenuItem("Tools/Battle/Verify Actor Spawning")]
+    public static void RunSpawnChecks()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode)
+            throw new InvalidOperationException("Edit Mode required.");
+        checks.Clear();
+        Directory.CreateDirectory(Folder);
+        try
+        {
+            FactoryAndActorChecks();
+            using (var fixture = new Fixture(false))
+            {
+                fixture.Basic.SetAuthoringInfo("Not ready", true);
+                fixture.Reject(fixture.Action(), ActionFailure.InvalidSkillConfig,
+                    "draft skill remains unexecutable after actor spawning");
+            }
+            WriteReport(null, Folder + "/spawn-results.json");
+            Debug.Log("Battle actor spawning verification passed: " + checks.Count);
+        }
+        catch (Exception error) { WriteReport(error.ToString(), Folder + "/spawn-results.json"); throw; }
+    }
+
+    private static void WriteReport(string error, string path = Folder + "/results.json") => File.WriteAllText(path,
         Newtonsoft.Json.JsonConvert.SerializeObject(new
         {
             passed = error == null, error, completedAt = DateTimeOffset.Now,
@@ -187,6 +210,9 @@ public static class BattleActionVerification
         f.Basic.energyCost = -1;
         f.Reject(f.Action(), ActionFailure.InvalidSkillConfig, "negative cost");
         f.Basic.energyCost = 10;
+        f.Basic.SetAuthoringInfo("Not ready", true);
+        f.Reject(f.Action(), ActionFailure.InvalidSkillConfig, "draft skill cannot execute");
+        f.Basic.SetAuthoringInfo(null, false);
         var effects = f.Basic.effectConfigs;
         f.Basic.effectConfigs = null;
         f.Reject(f.Action(), ActionFailure.InvalidSkillConfig, "null effect list");
@@ -764,17 +790,19 @@ public static class BattleActionVerification
             BattleUnit unit = factory.Create(config, Faction.Enemy, 0, 7);
             Check(unit != null && factory.Units.Count == 1 && unit.tieBreaker == 7,
                 "unit factory creates and tracks battle data");
+            var runtimeSkill = ScriptableObject.CreateInstance<SkillConfig>();
+            runtimeSkill.SetAuthoringInfo("Not ready", true);
+            runtimeSkill.effectConfigs = new List<EffectConfig>();
+            unit.ownsRuntimeSkills = true;
+            unit.skills.Add(runtimeSkill);
             Check(registry.TrySpawn(config, unit, anchor.transform, out BattleUnitActor actor, out _)
                 && registry.Count == 1 && actor.Unit == unit,
-                "actor registry spawns and binds model");
+                "actor registry spawns draft unit model without enabling its skills");
             Check(registry.TryGetActor(unit, out BattleUnitActor found) && found == actor
                 && actor.GetComponentInChildren<Collider>() != null,
                 "actor registry owns lookup and collider setup");
 
-            var runtimeSkill = ScriptableObject.CreateInstance<SkillConfig>();
             var runtimeBuff = ScriptableObject.CreateInstance<BuffConfig>();
-            unit.ownsRuntimeSkills = true;
-            unit.skills.Add(runtimeSkill);
             unit.buffs.Add(new BuffInstance { config = runtimeBuff, ownsConfig = true });
             registry.Clear();
             Check(registry.Count == 0 && actor == null && !registry.TryGetActor(unit, out _),
